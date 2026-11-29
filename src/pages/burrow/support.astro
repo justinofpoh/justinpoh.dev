@@ -1,0 +1,57 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import PageContent from '../../components/PageContent.astro';
+
+const contact = 'justin.poh.2024@computing.smu.edu.sg';
+---
+
+<Layout>
+	<Navbar />
+	<PageContent
+		eyebrow="Burrow support"
+		title="Help with Burrow."
+		intro="Burrow is a moles-versus-rabbits strategy game for iPhone. If something isn't working, the answer is probably below; if not, get in touch."
+	>
+		<section class="page-section" aria-labelledby="how">
+			<h2 id="how">How to play</h2>
+			<p>
+				Hold one of your dens and drag to another to send pups down the tunnel; the longer you hold, the more go. Pups grow
+				in every den you own until winter comes. Take the rabbits' Grand Den to win, or have the bigger clan when the sun sets.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="online">
+			<h2 id="online">Online play isn't starting</h2>
+			<ul>
+				<li>Sign in to Game Center in your iPhone's Settings › Game Center, then reopen Burrow.</li>
+				<li>Check Screen Time › Content &amp; Privacy Restrictions doesn't block multiplayer games.</li>
+				<li>Both players need the latest version of Burrow from the App Store.</li>
+			</ul>
+		</section>
+
+		<section class="page-section" aria-labelledby="rating">
+			<h2 id="rating">Ratings</h2>
+			<p>
+				Sign in with Apple to get a rating. Only online matches count; practice against the computer never does. A rating
+				updates when both players' results arrive, which usually takes a few seconds.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="account">
+			<h2 id="account">Your account</h2>
+			<p>
+				Sign out or delete your account from Settings in Burrow. See the <a href="/privacy">privacy policy</a> for exactly
+				what is kept and how deletion works.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="contact">
+			<h2 id="contact">Contact</h2>
+			<p>
+				Email <a href={`mailto:${contact}`}>{contact}</a> with your iPhone model and what happened. Replies usually come
+				within a couple of days.
+			</p>
+		</section>
+	</PageContent>
+</Layout>

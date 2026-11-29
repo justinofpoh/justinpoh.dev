@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import PageContent from '../components/PageContent.astro';
+
+const contact = 'justin.poh.2024@computing.smu.edu.sg';
+---
+
+<Layout>
+	<Navbar />
+	<PageContent
+		eyebrow="Privacy"
+		title="Burrow privacy policy."
+		intro="Burrow is a strategy game for iPhone made by Justin Poh. This page explains what it collects, why, and how to get rid of it. Last updated 29 November 2026."
+	>
+		<section class="page-section" aria-labelledby="short">
+			<h2 id="short">The short version</h2>
+			<p>
+				You can play Burrow without an account. If you sign in, Burrow keeps your name, your rating and your online match
+				results so it can rank you. There are no ads, no analytics, no tracking, and nothing is sold or shared for marketing.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="collected">
+			<h2 id="collected">What Burrow collects</h2>
+			<ul>
+				<li>
+					<strong>If you sign in with Apple</strong> (optional): an account identifier from Apple, the email address Apple
+					gives us (which can be Apple's private relay address if you choose Hide My Email), and your first name if you choose
+					to share it.
+				</li>
+				<li>
+					<strong>Your public name</strong>: your Game Center name (or the name you signed in with) is shown to opponents
+					and on the Burrow ladder.
+				</li>
+				<li>
+					<strong>Rated online matches</strong>: who played whom, the map and length, the result, the rating change, and when
+					it happened.
+				</li>
+			</ul>
+		</section>
+
+		<section class="page-section" aria-labelledby="device">
+			<h2 id="device">What stays on your iPhone</h2>
+			<p>
+				Your settings and your practice matches against the computer are stored only on your device. Your sign-in session
+				is kept in the iPhone's Keychain. None of this is sent anywhere.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="game-center">
+			<h2 id="game-center">Game Center</h2>
+			<p>
+				Online opponents are found and matches are carried by Apple's Game Center. During a match Burrow sees your
+				opponent's Game Center name and the moves each of you makes, and nothing more. Apple's own privacy policy covers
+				Game Center.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="where">
+			<h2 id="where">Where it is stored and who sees it</h2>
+			<p>
+				Account and rating data is stored with <a href="https://supabase.com/privacy" target="_blank" rel="noreferrer">Supabase</a>,
+				which hosts Burrow's database. Only Justin Poh can access it. Other players see only your public name, rating and
+				rank. Data is used only to run the game: signing you in, matching you fairly and keeping the ladder.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="delete">
+			<h2 id="delete">Deleting your data</h2>
+			<p>
+				In Burrow, open Settings and tap <strong>Delete account</strong>. This permanently deletes your Burrow profile,
+				rating and online match history. The sign-in itself is shared with other apps by the same developer, so to have
+				that removed too, email <a href={`mailto:${contact}`}>{contact}</a> and it will be deleted within 30 days.
+				Deleting Burrow from your iPhone removes everything stored on the device.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="children">
+			<h2 id="children">Children</h2>
+			<p>
+				Burrow is not directed at children under 13 and does not knowingly collect their personal information. If you
+				believe a child has signed in, email and the data will be deleted.
+			</p>
+		</section>
+
+		<section class="page-section" aria-labelledby="changes">
+			<h2 id="changes">Changes and contact</h2>
+			<p>
+				If this policy changes, the date at the top will change with it. Questions or requests:
+				<a href={`mailto:${contact}`}>{contact}</a>.
+			</p>
+		</section>
+	</PageContent>
+</Layout>
