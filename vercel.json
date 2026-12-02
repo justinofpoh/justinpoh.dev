@@ -4,6 +4,16 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/protege-team", "destination": "/protege-team.html" }
+    {
+      "source": "/protege-team",
+      "destination": "/protege-team.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/privacy",
+      "destination": "/burrow/privacy",
+      "permanent": true
+    }
   ]
 }
