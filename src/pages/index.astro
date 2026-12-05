@@ -2,244 +2,514 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { noteHref, pickFeaturedNote } from '../lib/notes';
+import { getOverviewMetric } from '../lib/revenuecat';
 
-// The homepage is a wall of square tiles, edge to edge: the apps first (Burrow as the big one),
-// then who I am and what I'm writing. The previous homepage lives on the `classic` branch
-// (tag site-v1-classic) and at classic.justinpoh.dev.
+// The homepage is a wall of tiles, edge to edge. Two are finished pieces: Aprecis (the hero) and
+// the profile card. Everything else is a placeholder until it gets its own artwork.
+// The previous homepage lives on the `classic` branch (tag site-v1-classic).
 
 const notes = (await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const latest = pickFeaturedNote(notes) ?? notes[0];
 
-type Link = { label: string; href: string; soon?: boolean };
-type AppTile = { name: string; line: string; color: string; ink?: string; icon?: string; glyph?: string; links: Link[] };
+// Active users come from RevenueCat at build time; without the env keys the figure is left out.
+const aprecis = {
+	appStore: 'https://apps.apple.com/app/aprecis-read-ai-papers/id6766909567',
+	googlePlay: 'https://play.google.com/store/apps/details?id=app.aprecis',
+	instagram: 'https://www.instagram.com/aprecis.app/',
+	tiktok: 'https://www.tiktok.com/@aprecis.app',
+};
+const activeUsers = await getOverviewMetric('active_users');
+const fmt = new Intl.NumberFormat('en-US');
 
-const apps: AppTile[] = [
-	{
-		name: 'aprecis',
-		line: 'a small app for reading ai papers, for you!',
-		color: '#2f5bea',
-		icon: '/images/aprecis-app-icon.png',
-		links: [{ label: 'mac app store', href: 'https://apps.apple.com/id/app/aprecis-read-ai-papers/id6766909567?platform=mac' }],
-	},
-	{
-		name: 'coralfull',
-		line: 'coral health monitoring, made more immediate.',
-		color: '#ff7a59',
-		icon: '/images/coralfull-app-icon.png',
-		links: [
-			{ label: 'app store', href: 'https://apps.apple.com/id/app/coralfull/id6804615603?mt=12' },
-			{ label: 'website', href: 'https://coralfull.app' },
-		],
-	},
-	{
-		name: 'plantpal',
-		line: 'a plant moisture buddy, in beta.',
-		color: '#2fa36b',
-		icon: '/images/plantpal-app-icon.png',
-		links: [{ label: 'testflight', href: 'https://testflight.apple.com/join/g22s4qDM' }],
-	},
-	{
-		name: 'fitu',
-		line: 'a gym workout tracker. my very first web app!',
-		color: '#8a5cf6',
-		glyph: 'fit',
-		links: [
-			{ label: 'code', href: 'https://github.com/justinofpoh/FitU' },
-			{ label: 'demo', href: 'https://www.youtube.com/watch?v=8H_CE-RKXso' },
-		],
-	},
+type Placeholder = { name: string; href: string };
+const placeholders: Placeholder[] = [
+	{ name: 'burrow', href: '/burrow' },
+	{ name: 'coralfull', href: 'https://coralfull.app' },
+	{ name: 'plantpal', href: 'https://testflight.apple.com/join/g22s4qDM' },
+	{ name: 'fitu', href: 'https://github.com/justinofpoh/FitU' },
 ];
-
+const tail: Placeholder[] = [
+	...(latest ? [{ name: 'latest note', href: noteHref(latest) }] : []),
+	{ name: 'now', href: '/now' },
+];
 const external = (href: string) => href.startsWith('http');
+const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <Layout>
+	<Fragment slot="head">
+		<link
+			href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Familjen+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+	</Fragment>
+
 	<main class="wall">
-		<!-- The hero: Burrow, the newest app, twice the size of everything else. -->
-		<article class="tile hero" style="--c:#f0973a">
-			<a class="cover" href="/burrow" aria-label="Burrow">
-				<img src="/burrow/img/battle.jpg" alt="" loading="eager" />
-			</a>
-			<div class="labels">
-				<h1><a href="/burrow">burrow</a></h1>
-				<p class="line">moles versus rabbits, one tunnel at a time!</p>
+		<!-- ───────────── Aprecis ───────────── -->
+		<article class="tile hero">
+			<div class="hero-bg" aria-hidden="true">
+				<div class="ruling"></div>
+				<span class="watermark">a</span>
+				<div class="aurora"></div>
 			</div>
-			<div class="links">
-				<a class="pill" href="/burrow">see the game</a>
-				<span class="pill soon">coming soon to iphone</span>
+
+			<header class="hero-head">
+				<p class="kicker"><span>N°01</span> featured app · iPhone, iPad, Mac &amp; Android</p>
+				<h1><a href={aprecis.appStore} target="_blank" rel="noreferrer">Aprecis</a></h1>
+				<p class="tagline">AI research papers, <em>read beautifully.</em></p>
+			</header>
+
+			<div class="stage" aria-hidden="true">
+				<div class="sheet s1">
+					<span class="sheet-id">arXiv:2412.08821 · cs.CL</span>
+					<span class="bar t w90"></span><span class="bar t w60"></span>
+					<span class="bar a w45"></span>
+					<span class="abs"><span class="bar w100"></span><span class="bar w95"></span><span class="bar w80"></span></span>
+					<span class="cols"></span>
+				</div>
+				<div class="sheet s2">
+					<span class="sheet-id">arXiv:2501.01473 · cs.LG</span>
+					<span class="bar t w80"></span><span class="bar t w50"></span>
+					<span class="bar a w55"></span>
+					<svg class="fig" viewBox="0 0 120 54" preserveAspectRatio="none">
+						<path d="M0 50 C 18 48, 26 40, 40 34 S 66 18, 82 14 S 108 6, 120 4" />
+						<path class="b" d="M0 52 C 20 51, 34 47, 48 43 S 78 34, 92 31 S 112 27, 120 26" />
+					</svg>
+					<span class="cols short"></span>
+				</div>
+				<div class="sheet s3">
+					<span class="sheet-id">arXiv:2503.11902 · cs.AI</span>
+					<span class="bar t w85"></span><span class="bar t w40"></span>
+					<span class="bar a w50"></span>
+					<span class="abs"><span class="bar w100"></span><span class="bar w90"></span><span class="bar w95"></span><span class="bar w60"></span></span>
+					<span class="cols"></span>
+				</div>
+				<div class="icon">
+					<img src="/images/aprecis-icon-cut.png" alt="" width="388" height="388" loading="eager" />
+				</div>
 			</div>
+
+			<footer class="hero-foot">
+				{
+					activeUsers && (
+						<div class="figure">
+							<strong>{fmt.format(activeUsers.value)}</strong>
+							<span class="figure-cap">
+								<span>active readers · last 28 days</span>
+								<span class="seal">
+									<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l1.9 1.6 2.5-.2.7 2.4 2.2 1.2-.7 2.4.9 2.3-2 1.5-.3 2.5-2.5.3L8 16l-1.9-1.6-2.5.2-.7-2.4L.7 11l.7-2.4L.5 6.3l2-1.5.3-2.5 2.5-.3z" /><path class="tick" d="M4.8 8.2l2.1 2.1 4.3-4.5" /></svg>
+									verified by RevenueCat
+								</span>
+							</span>
+						</div>
+					)
+				}
+
+				<div class="badges">
+					<a class="badge" href={aprecis.appStore} target="_blank" rel="noreferrer" aria-label="Download Aprecis on the App Store">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.960.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+						<span><small>Download on the</small>App Store</span>
+					</a>
+					<a class="badge" href={aprecis.googlePlay} target="_blank" rel="noreferrer" aria-label="Get Aprecis on Google Play">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.540-3.230-3.210z" /></svg>
+						<span><small>Get it on</small>Google Play</span>
+					</a>
+				</div>
+
+				<nav class="socials" aria-label="Aprecis on social media">
+					<a href={aprecis.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>
+					<a href={aprecis.tiktok} target="_blank" rel="noreferrer">TikTok ↗</a>
+				</nav>
+			</footer>
 		</article>
 
+		<!-- ───────────── Placeholders (apps) ───────────── -->
 		{
-			apps.map((app) => (
-				<article class="tile app" style={`--c:${app.color}`}>
-					<div class="art" aria-hidden="true">
-						{app.icon ? <img src={app.icon} alt="" loading="lazy" /> : <span class="glyph">{app.glyph}</span>}
-					</div>
-					<div class="labels">
-						<h2>
-							<a href={app.links[0].href} target={external(app.links[0].href) ? '_blank' : undefined} rel="noreferrer">
-								{app.name}
-							</a>
-						</h2>
-						<p class="line">{app.line}</p>
-					</div>
-					<div class="links">
-						{app.links.map((l) => (
-							<a class="pill" href={l.href} target={external(l.href) ? '_blank' : undefined} rel="noreferrer">
-								{l.label}
-							</a>
-						))}
-					</div>
-				</article>
+			placeholders.map((p, i) => (
+				<a class="tile ph" href={p.href} target={external(p.href) ? '_blank' : undefined} rel="noreferrer">
+					<span class="ph-n">{pad(i + 2)}</span>
+					<span class="ph-name">{p.name}</span>
+					<span class="ph-tag">placeholder</span>
+				</a>
 			))
 		}
 
-		<!-- Who I am: the only tile that is mostly words. -->
-		<article class="tile intro" style="--c:#fffdf8">
-			<div class="labels">
-				<h2>justin poh</h2>
-				<p class="line">makes small apps for apple platforms</p>
+		<!-- ───────────── Profile ───────────── -->
+		<article class="tile profile">
+			<figure class="portrait">
+				<img src="/images/about-photo.jpg" alt="Justin Poh" loading="lazy" />
+				<figcaption>Singapore</figcaption>
+			</figure>
+			<div class="profile-body">
+				<p class="p-kicker">the maker</p>
+				<h2>Justin <em>Poh</em></h2>
+				<p class="bio">I make small, careful apps for Apple platforms, and write about markets, technology and world affairs.</p>
+				<dl class="facts">
+					<div><dt>based</dt><dd>Singapore</dd></div>
+					<div><dt>studying</dt><dd>Information Systems, SMU</dd></div>
+					<div><dt>alumnus</dt><dd>Apple Developer Academy</dd></div>
+				</dl>
+				<nav class="p-links">
+					<a class="p-cta" href="/about">About me <span aria-hidden="true">→</span></a>
+					<a href="mailto:aprecisapp@gmail.com">Email</a>
+					<a href="https://github.com/justinofpoh" target="_blank" rel="noreferrer">GitHub</a>
+					<a href="https://www.linkedin.com/in/justinofpoh/" target="_blank" rel="noreferrer">LinkedIn</a>
+					<a href="https://x.com/justinofpoh" target="_blank" rel="noreferrer">X</a>
+				</nav>
 			</div>
-			<p class="facts">
-				singapore<br />
-				apple developer academy<br />
-				information systems at smu<br /><br />
-				get in touch:<br />
-				<a href="mailto:aprecisapp@gmail.com">aprecisapp@gmail.com</a><br /><br />
-				<a href="https://github.com/justinofpoh" target="_blank" rel="noreferrer">github</a> ·
-				<a href="https://www.linkedin.com/in/justinofpoh/" target="_blank" rel="noreferrer">linkedin</a> ·
-				<a href="https://x.com/justinofpoh" target="_blank" rel="noreferrer">x</a>
-			</p>
 		</article>
 
+		<!-- ───────────── Placeholders (writing) ───────────── -->
 		{
-			latest && (
-				<article class="tile photo" style="--c:#f2c14e">
-					<a class="cover" href={noteHref(latest)} aria-label={`Latest note: ${latest.data.title}`}>
-						{latest.data.thumbnail ? <img src={latest.data.thumbnail} alt="" loading="lazy" /> : <span class="glyph">notes</span>}
-					</a>
-					<div class="labels">
-						<h2><a href={noteHref(latest)}>latest note</a></h2>
-						<p class="line">{latest.data.title}</p>
-					</div>
-					<div class="links">
-						<a class="pill" href="/notes">all notes</a>
-					</div>
-				</article>
-			)
+			tail.map((p, i) => (
+				<a class="tile ph" href={p.href}>
+					<span class="ph-n">{pad(i + 2 + placeholders.length)}</span>
+					<span class="ph-name">{p.name}</span>
+					<span class="ph-tag">placeholder</span>
+				</a>
+			))
 		}
-
-		<article class="tile photo" style="--c:#e8432e">
-			<a class="cover" href="/about" aria-label="About me">
-				<img src="/images/about-photo.jpg" alt="" loading="lazy" />
-			</a>
-			<div class="labels">
-				<h2><a href="/about">about me</a></h2>
-				<p class="line">markets, technology and world affairs</p>
-			</div>
-		</article>
-
-		<article class="tile word" style="--c:#17b8a6">
-			<a class="cover" href="/now" aria-label="What I'm doing now"><span class="glyph">now</span></a>
-			<div class="labels">
-				<h2><a href="/now">now</a></h2>
-				<p class="line">what i'm up to these days</p>
-			</div>
-			<div class="links">
-				<a class="pill" href="/work">all my work</a>
-			</div>
-		</article>
 	</main>
 </Layout>
 
 <style>
-	/* A wall of squares with no gutters: 1 across on phones, then 2, 3 and 4 as the window
-	   widens. Burrow takes a 2×2 block wherever there's room for one. */
+	/* ── Wall ─────────────────────────────────────────────────────────────── */
 	.wall {
+		--ink: #0a1513;
+		--teal-900: #071a18;
+		--teal-800: #0c2a27;
+		--teal-700: #123a36;
+		--jade: #86cbb9;
+		--jade-dim: rgba(134, 203, 185, 0.6);
+		--ivory: #f1ebdd;
+		--brass: #c6a15b;
+		--brass-ink: #8b6c34;
+		--navy: #141b2d;
+		--serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+		--sans: 'Familjen Grotesk', 'Helvetica Neue', Helvetica, sans-serif;
+		--mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+		--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
 		display: grid;
 		grid-template-columns: 1fr;
 		grid-auto-flow: dense;
-		background: #000;
+		background: var(--ink);
 		min-height: 100vh;
 	}
-	@media (min-width: 680px) { .wall { grid-template-columns: repeat(2, 1fr); } .hero { grid-column: span 2; grid-row: span 2; } }
+	@media (min-width: 680px) {
+		.wall { grid-template-columns: repeat(2, 1fr); }
+		.hero { grid-column: span 2; grid-row: span 2; }
+		.profile { grid-column: span 2; }
+	}
 	@media (min-width: 960px) { .wall { grid-template-columns: repeat(3, 1fr); } }
 	@media (min-width: 1280px) { .wall { grid-template-columns: repeat(4, 1fr); } }
 
-	.tile {
-		position: relative;
-		aspect-ratio: 1;
-		overflow: hidden;
-		background: var(--c);
-		color: #000;
-		font-family: 'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-	}
+	.tile { position: relative; aspect-ratio: 1; overflow: hidden; container-type: inline-size; }
+	a:focus-visible { outline: 2px solid var(--jade); outline-offset: -4px; }
 
-	/* Full-bleed artwork behind the labels. */
-	.cover, .art { position: absolute; inset: 0; display: grid; place-items: center; text-decoration: none; }
-	.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms ease; }
-	.hero .cover img { object-position: 42% 50%; }
-	.photo .cover img { object-position: 50% 18%; }
-	.art {
+	/* ── Aprecis hero ─────────────────────────────────────────────────────── */
+	.hero {
+		display: flex;
+		flex-direction: column;
+		padding: clamp(20px, 5cqi, 48px);
+		box-sizing: border-box;
+		color: var(--ivory);
+		font-family: var(--sans);
+		background: radial-gradient(120% 90% at 72% 42%, var(--teal-700) 0%, var(--teal-800) 45%, var(--teal-900) 100%);
+		isolation: isolate;
+	}
+	@media (max-width: 679px) { .hero { aspect-ratio: auto; min-height: 125vw; } }
+
+	.hero-bg, .hero-bg > * { position: absolute; inset: 0; pointer-events: none; }
+	.hero-bg { z-index: -1; overflow: hidden; }
+	/* Fine ruled paper, fading out toward the edges. */
+	.ruling {
 		background:
-			radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22), transparent 55%),
-			var(--c);
+			repeating-linear-gradient(0deg, rgba(241, 235, 221, 0.045) 0 1px, transparent 1px 28px),
+			repeating-linear-gradient(90deg, rgba(241, 235, 221, 0.03) 0 1px, transparent 1px 28px);
+		mask-image: radial-gradient(70% 70% at 70% 45%, #000 0%, transparent 85%);
+		-webkit-mask-image: radial-gradient(70% 70% at 70% 45%, #000 0%, transparent 85%);
 	}
-	.art img {
-		width: 46%;
-		height: auto;
-		border-radius: 22%;
-		box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.5);
-		transition: transform 400ms ease;
-	}
-	.glyph {
-		font-size: clamp(64px, 11vw, 150px);
-		letter-spacing: -0.06em;
-		color: rgba(0, 0, 0, 0.18);
+	/* The icon's own italic "a", huge and cropped, pressed into the page like a watermark. */
+	.watermark {
+		inset: auto -8cqi -34cqi auto !important;
+		font-family: var(--serif);
+		font-style: italic;
+		font-size: 110cqi;
 		line-height: 1;
+		color: transparent;
+		-webkit-text-stroke: 1px rgba(134, 203, 185, 0.16);
+		user-select: none;
 	}
-	.tile:hover .cover img, .tile:hover .art img { transform: scale(1.05) rotate(-1deg); }
+	.aurora {
+		background:
+			radial-gradient(40% 35% at 66% 50%, rgba(134, 203, 185, 0.3), transparent 70%),
+			radial-gradient(30% 30% at 12% 96%, rgba(198, 161, 91, 0.16), transparent 70%);
+		filter: blur(10px);
+	}
+	.hero-bg::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image: var(--grain);
+		opacity: 0.09;
+		mix-blend-mode: overlay;
+	}
 
-	/* Labels: chunky stamped blocks, the name in the tile's own colour. */
-	.labels { position: absolute; left: 14px; right: 14px; top: 14px; display: grid; gap: 8px; justify-items: start; }
-	h1, h2, .line {
+	.hero-head { position: relative; z-index: 3; max-width: 72%; }
+	.kicker {
+		margin: 0 0 1.4cqi;
+		font-family: var(--mono);
+		font-size: clamp(10px, 1.35cqi, 12px);
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--jade-dim);
+	}
+	.kicker span { color: var(--brass); margin-right: 0.6em; }
+	.hero h1 {
 		margin: 0;
-		display: inline;
-		padding: 2px 10px 4px;
-		box-decoration-break: clone;
-		-webkit-box-decoration-break: clone;
-		line-height: 1.35;
-		width: fit-content;
+		font-family: var(--serif);
+		font-weight: 400;
+		font-size: clamp(56px, 13cqi, 150px);
+		line-height: 0.88;
+		letter-spacing: -0.025em;
 	}
-	h1, h2 { background: #000; color: var(--c); font-size: clamp(22px, 2.4vw, 32px); letter-spacing: -0.01em; }
-	.hero h1 { font-size: clamp(34px, 5vw, 72px); }
-	h1 a, h2 a { color: inherit; text-decoration: none; }
-	.line { background: #fff; color: #000; font-size: clamp(13px, 1.1vw, 16px); max-width: 90%; }
-	.hero .line { font-size: clamp(15px, 1.5vw, 21px); }
-
-	.links { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-	.pill {
-		background: #000; color: #fff; text-decoration: none;
-		font-size: 13px; padding: 7px 12px; border-radius: 999px;
-		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700;
+	.hero h1 a { color: var(--ivory); text-decoration: none; }
+	.tagline {
+		margin: 1.6cqi 0 0;
+		font-family: var(--serif);
+		font-size: clamp(20px, 3.4cqi, 38px);
+		line-height: 1.1;
+		color: rgba(241, 235, 221, 0.78);
 	}
-	a.pill:hover, a.pill:focus-visible { background: #fff; color: #000; outline: 3px solid #000; }
-	.pill.soon { background: rgba(0, 0, 0, 0.55); }
+	.tagline em { color: var(--jade); }
 
-	/* The intro tile: paper, black words. */
-	.intro h2 { background: #000; color: #fffdf8; }
-	.intro .line { background: #f0973a; }
-	.facts {
-		position: absolute; left: 24px; right: 24px; bottom: 22px; margin: 0;
-		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700;
-		font-size: clamp(14px, 1.2vw, 17px); line-height: 1.45;
+	/* The stage: a fan of papers with the app icon resting on top. */
+	.stage { position: relative; flex: 1; min-height: 170px; }
+	.stage > * { position: absolute; left: 64%; top: 48%; }
+	.sheet {
+		width: 28cqi;
+		aspect-ratio: 0.77;
+		box-sizing: border-box;
+		padding: 2.4cqi 2.2cqi;
+		display: flex;
+		flex-direction: column;
+		gap: 0.85cqi;
+		background: linear-gradient(160deg, #f6f1e6 0%, #e7dfcc 100%);
+		border-radius: 3px;
+		box-shadow:
+			0 1px 0 rgba(255, 255, 255, 0.6) inset,
+			0 30px 60px -20px rgba(0, 0, 0, 0.65),
+			0 8px 18px -8px rgba(0, 0, 0, 0.4);
+		animation: drift 9s ease-in-out infinite;
+		transform: translate(var(--x), var(--y)) rotate(var(--r));
 	}
-	.facts a { color: #000; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-	.facts a:hover { color: #e8432e; }
+	.s1 { --r: -11deg; --x: -112%; --y: -46%; animation-delay: -2s; }
+	.s2 { --r: 3deg; --x: -50%; --y: -64%; animation-delay: -5s; }
+	.s3 { --r: 13deg; --x: 12%; --y: -42%; animation-delay: -7s; }
+	@keyframes drift {
+		0%, 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+		50% { transform: translate(var(--x), calc(var(--y) - 3%)) rotate(calc(var(--r) + 1.2deg)); }
+	}
+	.sheet-id { font-family: var(--mono); font-size: 1.05cqi; letter-spacing: 0.04em; color: #8a7f66; white-space: nowrap; overflow: hidden; }
+	.bar { display: block; height: 0.55cqi; border-radius: 1px; background: rgba(20, 27, 45, 0.18); }
+	.bar.t { height: 1.15cqi; background: rgba(20, 27, 45, 0.78); }
+	.bar.a { height: 0.6cqi; margin: 0.4cqi 0 0.8cqi; background: rgba(18, 58, 54, 0.5); }
+	.abs { display: grid; gap: 0.65cqi; padding: 1cqi 1.2cqi; background: rgba(18, 58, 54, 0.06); border-left: 2px solid rgba(18, 58, 54, 0.35); }
+	.cols {
+		flex: 1;
+		margin-top: 0.6cqi;
+		background:
+			repeating-linear-gradient(180deg, rgba(20, 27, 45, 0.16) 0 0.5cqi, transparent 0.5cqi 1.35cqi) left / 47% 100% no-repeat,
+			repeating-linear-gradient(180deg, rgba(20, 27, 45, 0.16) 0 0.5cqi, transparent 0.5cqi 1.35cqi) right / 47% 100% no-repeat;
+	}
+	.cols.short { flex: 0 0 22%; }
+	.fig { width: 100%; height: 26%; margin: 0.6cqi 0; border-bottom: 1px solid rgba(20, 27, 45, 0.3); border-left: 1px solid rgba(20, 27, 45, 0.3); }
+	.fig path { fill: none; stroke: #123a36; stroke-width: 2.2; vector-effect: non-scaling-stroke; }
+	.fig path.b { stroke: var(--brass); stroke-dasharray: 4 3; }
+	.w100 { width: 100%; } .w95 { width: 95%; } .w90 { width: 90%; } .w85 { width: 85%; } .w80 { width: 80%; }
+	.w60 { width: 60%; } .w55 { width: 55%; } .w50 { width: 50%; } .w45 { width: 45%; } .w40 { width: 40%; }
 
-	.word .glyph { color: rgba(0, 0, 0, 0.2); }
+	/* The icon PNG carries its own rounded shape and transparent edges, so it is never clipped or
+	   ringed here: drop-shadow follows the real outline instead of an assumed square. */
+	.icon { transform: translate(-50%, -34%); z-index: 2; line-height: 0; }
+	.icon img {
+		display: block;
+		width: clamp(96px, 23cqi, 230px);
+		height: auto;
+		filter:
+			drop-shadow(0 28px 34px rgba(0, 0, 0, 0.55))
+			drop-shadow(0 0 36px rgba(134, 203, 185, 0.28));
+		transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.hero:hover .icon img { transform: translateY(-6px) scale(1.03); }
 
-	a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-	@media (prefers-reduced-motion: reduce) { .cover img, .art img { transition: none; } .tile:hover .cover img, .tile:hover .art img { transform: none; } }
+	.hero-foot { position: relative; z-index: 3; display: grid; gap: clamp(12px, 2.2cqi, 22px); justify-items: start; }
+
+	.figure { display: flex; align-items: flex-end; gap: clamp(10px, 1.8cqi, 18px); }
+	.figure strong {
+		font-family: var(--serif);
+		font-weight: 400;
+		font-size: clamp(48px, 9cqi, 104px);
+		line-height: 0.8;
+		letter-spacing: -0.03em;
+		color: var(--ivory);
+		font-variant-numeric: lining-nums;
+	}
+	.figure-cap { display: grid; gap: 6px; padding-bottom: 2px; font-family: var(--mono); font-size: clamp(10px, 1.3cqi, 12px); letter-spacing: 0.1em; text-transform: uppercase; color: var(--jade-dim); }
+	.seal { display: inline-flex; align-items: center; gap: 7px; color: var(--brass); }
+	.seal svg { width: 15px; height: 15px; }
+	.seal path { fill: var(--brass); }
+	.seal path.tick { fill: none; stroke: var(--teal-900); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+	.badges { display: flex; flex-wrap: wrap; gap: 10px; }
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		padding: 9px 18px 9px 14px;
+		border-radius: 12px;
+		color: var(--ivory);
+		text-decoration: none;
+		background: rgba(5, 14, 13, 0.72);
+		border: 1px solid rgba(241, 235, 221, 0.22);
+		box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 24px -12px rgba(0, 0, 0, 0.7);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+		font-family: var(--sans);
+		font-weight: 600;
+		font-size: clamp(17px, 2.1cqi, 21px);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+		transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
+	}
+	.badge svg { width: 1.3em; height: 1.3em; flex: none; }
+	.badge span { display: grid; white-space: nowrap; }
+	.badge small { font-size: 0.55em; font-weight: 500; letter-spacing: 0.02em; opacity: 0.75; }
+	.badge:hover, .badge:focus-visible { border-color: var(--jade); background: rgba(5, 14, 13, 0.9); transform: translateY(-1px); }
+
+	.socials { display: flex; gap: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+	.socials a { color: rgba(241, 235, 221, 0.6); text-decoration: none; border-bottom: 1px solid transparent; transition: color 200ms, border-color 200ms; }
+	.socials a:hover { color: var(--jade); border-color: var(--jade); }
+
+	/* ── Profile ──────────────────────────────────────────────────────────── */
+	.profile {
+		aspect-ratio: 2 / 1;
+		display: grid;
+		grid-template-columns: 44% 1fr;
+		background: var(--ivory);
+		color: var(--navy);
+		font-family: var(--sans);
+		isolation: isolate;
+	}
+	.profile::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background-image: var(--grain);
+		opacity: 0.16;
+		mix-blend-mode: multiply;
+		filter: invert(1);
+		pointer-events: none;
+	}
+	.portrait { position: relative; margin: 0; overflow: hidden; background: #e4dccb; }
+	.portrait img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 14%;
+		filter: grayscale(1) contrast(1.08) brightness(1.02);
+		mix-blend-mode: multiply;
+		transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 600ms ease;
+	}
+	.profile:hover .portrait img { transform: scale(1.03); filter: grayscale(0.35) contrast(1.05); }
+	.portrait::before {
+		content: '';
+		position: absolute;
+		inset: 3cqi;
+		border: 1px solid rgba(198, 161, 91, 0.75);
+		z-index: 1;
+		pointer-events: none;
+	}
+	.portrait figcaption {
+		position: absolute;
+		left: 3cqi;
+		bottom: 3cqi;
+		z-index: 2;
+		padding: 5px 9px;
+		background: var(--ivory);
+		font-family: var(--mono);
+		font-size: 10px;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.profile-body { display: flex; flex-direction: column; padding: clamp(18px, 3.6cqi, 44px); min-width: 0; }
+	.p-kicker { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass-ink); }
+	.profile h2 {
+		margin: 0.35em 0 0;
+		font-family: var(--serif);
+		font-weight: 400;
+		font-size: clamp(44px, 7.4cqi, 92px);
+		line-height: 0.9;
+		letter-spacing: -0.02em;
+	}
+	.profile h2 em { color: var(--brass-ink); }
+	.bio { margin: 1.6cqi 0 0; max-width: 36ch; font-size: clamp(14px, 1.7cqi, 18px); line-height: 1.45; color: rgba(20, 27, 45, 0.78); }
+	.facts { margin: auto 0 0; padding-top: 2cqi; border-top: 1px solid rgba(20, 27, 45, 0.18); }
+	.facts div { display: grid; grid-template-columns: 9ch 1fr; padding: 7px 0; border-bottom: 1px solid rgba(20, 27, 45, 0.1); }
+	.facts dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(20, 27, 45, 0.5); align-self: center; }
+	.facts dd { margin: 0; font-size: clamp(13px, 1.5cqi, 16px); font-weight: 500; }
+	.p-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 2.2cqi; font-size: 14px; }
+	.p-links a { color: var(--navy); text-decoration: none; border-bottom: 1px solid rgba(20, 27, 45, 0.25); transition: border-color 200ms, color 200ms, background 200ms; }
+	.p-links a:hover { color: var(--brass-ink); border-color: var(--brass-ink); }
+	.p-links .p-cta { border: 0; padding: 8px 14px; border-radius: 999px; background: var(--navy); color: var(--ivory); font-weight: 600; }
+	.p-links .p-cta:hover { background: var(--brass-ink); color: var(--ivory); }
+	.p-cta span { display: inline-block; transition: transform 200ms; }
+	.p-cta:hover span { transform: translateX(3px); }
+
+	@media (max-width: 679px) {
+		.profile { aspect-ratio: auto; grid-template-columns: 1fr; }
+		.portrait { aspect-ratio: 4 / 3.6; }
+		.portrait::before { inset: 14px; }
+		.portrait figcaption { left: 14px; bottom: 14px; }
+		.profile-body { padding: 24px 22px 28px; }
+		.profile h2 { font-size: 56px; }
+		.facts { margin-top: 22px; }
+		.p-links { margin-top: 20px; }
+	}
+
+	/* ── Placeholders ─────────────────────────────────────────────────────── */
+	.ph {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: clamp(16px, 7cqi, 28px);
+		box-sizing: border-box;
+		text-decoration: none;
+		color: rgba(241, 235, 221, 0.4);
+		background:
+			repeating-linear-gradient(135deg, rgba(241, 235, 221, 0.025) 0 1px, transparent 1px 12px),
+			#0e1413;
+		box-shadow: inset -1px -1px 0 rgba(241, 235, 221, 0.06);
+		transition: color 200ms, background-color 200ms;
+	}
+	.ph:hover { color: rgba(241, 235, 221, 0.75); background-color: #121a19; }
+	.ph-n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; }
+	.ph-name { font-family: var(--serif); font-size: clamp(30px, 13cqi, 52px); line-height: 1; color: rgba(241, 235, 221, 0.55); }
+	.ph:hover .ph-name { color: var(--ivory); }
+	.ph-tag {
+		align-self: flex-start;
+		font-family: var(--mono);
+		font-size: 10px;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		padding: 4px 8px;
+		border: 1px dashed rgba(241, 235, 221, 0.22);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.sheet { animation: none; }
+		.icon img, .portrait img, .badge { transition: none; }
+	}
 </style>
