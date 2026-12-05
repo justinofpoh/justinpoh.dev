@@ -1,15 +1,245 @@
 ---
-import Home from '../components/Home.astro';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar.astro'
+import { noteHref, pickFeaturedNote } from '../lib/notes';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// The homepage is a wall of square tiles, edge to edge: the apps first (Burrow as the big one),
+// then who I am and what I'm writing. The previous homepage lives on the `classic` branch
+// (tag site-v1-classic) and at classic.justinpoh.dev.
+
+const notes = (await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const latest = pickFeaturedNote(notes) ?? notes[0];
+
+type Link = { label: string; href: string; soon?: boolean };
+type AppTile = { name: string; line: string; color: string; ink?: string; icon?: string; glyph?: string; links: Link[] };
+
+const apps: AppTile[] = [
+	{
+		name: 'aprecis',
+		line: 'a small app for reading ai papers, for you!',
+		color: '#2f5bea',
+		icon: '/images/aprecis-app-icon.png',
+		links: [{ label: 'mac app store', href: 'https://apps.apple.com/id/app/aprecis-read-ai-papers/id6766909567?platform=mac' }],
+	},
+	{
+		name: 'coralfull',
+		line: 'coral health monitoring, made more immediate.',
+		color: '#ff7a59',
+		icon: '/images/coralfull-app-icon.png',
+		links: [
+			{ label: 'app store', href: 'https://apps.apple.com/id/app/coralfull/id6804615603?mt=12' },
+			{ label: 'website', href: 'https://coralfull.app' },
+		],
+	},
+	{
+		name: 'plantpal',
+		line: 'a plant moisture buddy, in beta.',
+		color: '#2fa36b',
+		icon: '/images/plantpal-app-icon.png',
+		links: [{ label: 'testflight', href: 'https://testflight.apple.com/join/g22s4qDM' }],
+	},
+	{
+		name: 'fitu',
+		line: 'a gym workout tracker. my very first web app!',
+		color: '#8a5cf6',
+		glyph: 'fit',
+		links: [
+			{ label: 'code', href: 'https://github.com/justinofpoh/FitU' },
+			{ label: 'demo', href: 'https://www.youtube.com/watch?v=8H_CE-RKXso' },
+		],
+	},
+];
+
+const external = (href: string) => href.startsWith('http');
 ---
 
 <Layout>
-	<Navbar/>
-	<Home/>
+	<main class="wall">
+		<!-- The hero: Burrow, the newest app, twice the size of everything else. -->
+		<article class="tile hero" style="--c:#f0973a">
+			<a class="cover" href="/burrow" aria-label="Burrow">
+				<img src="/burrow/img/battle.jpg" alt="" loading="eager" />
+			</a>
+			<div class="labels">
+				<h1><a href="/burrow">burrow</a></h1>
+				<p class="line">moles versus rabbits, one tunnel at a time!</p>
+			</div>
+			<div class="links">
+				<a class="pill" href="/burrow">see the game</a>
+				<span class="pill soon">coming soon to iphone</span>
+			</div>
+		</article>
+
+		{
+			apps.map((app) => (
+				<article class="tile app" style={`--c:${app.color}`}>
+					<div class="art" aria-hidden="true">
+						{app.icon ? <img src={app.icon} alt="" loading="lazy" /> : <span class="glyph">{app.glyph}</span>}
+					</div>
+					<div class="labels">
+						<h2>
+							<a href={app.links[0].href} target={external(app.links[0].href) ? '_blank' : undefined} rel="noreferrer">
+								{app.name}
+							</a>
+						</h2>
+						<p class="line">{app.line}</p>
+					</div>
+					<div class="links">
+						{app.links.map((l) => (
+							<a class="pill" href={l.href} target={external(l.href) ? '_blank' : undefined} rel="noreferrer">
+								{l.label}
+							</a>
+						))}
+					</div>
+				</article>
+			))
+		}
+
+		<!-- Who I am: the only tile that is mostly words. -->
+		<article class="tile intro" style="--c:#fffdf8">
+			<div class="labels">
+				<h2>justin poh</h2>
+				<p class="line">makes small apps for apple platforms</p>
+			</div>
+			<p class="facts">
+				singapore<br />
+				apple developer academy<br />
+				information systems at smu<br /><br />
+				get in touch:<br />
+				<a href="mailto:aprecisapp@gmail.com">aprecisapp@gmail.com</a><br /><br />
+				<a href="https://github.com/justinofpoh" target="_blank" rel="noreferrer">github</a> ·
+				<a href="https://www.linkedin.com/in/justinofpoh/" target="_blank" rel="noreferrer">linkedin</a> ·
+				<a href="https://x.com/justinofpoh" target="_blank" rel="noreferrer">x</a>
+			</p>
+		</article>
+
+		{
+			latest && (
+				<article class="tile photo" style="--c:#f2c14e">
+					<a class="cover" href={noteHref(latest)} aria-label={`Latest note: ${latest.data.title}`}>
+						{latest.data.thumbnail ? <img src={latest.data.thumbnail} alt="" loading="lazy" /> : <span class="glyph">notes</span>}
+					</a>
+					<div class="labels">
+						<h2><a href={noteHref(latest)}>latest note</a></h2>
+						<p class="line">{latest.data.title}</p>
+					</div>
+					<div class="links">
+						<a class="pill" href="/notes">all notes</a>
+					</div>
+				</article>
+			)
+		}
+
+		<article class="tile photo" style="--c:#e8432e">
+			<a class="cover" href="/about" aria-label="About me">
+				<img src="/images/about-photo.jpg" alt="" loading="lazy" />
+			</a>
+			<div class="labels">
+				<h2><a href="/about">about me</a></h2>
+				<p class="line">markets, technology and world affairs</p>
+			</div>
+		</article>
+
+		<article class="tile word" style="--c:#17b8a6">
+			<a class="cover" href="/now" aria-label="What I'm doing now"><span class="glyph">now</span></a>
+			<div class="labels">
+				<h2><a href="/now">now</a></h2>
+				<p class="line">what i'm up to these days</p>
+			</div>
+			<div class="links">
+				<a class="pill" href="/work">all my work</a>
+			</div>
+		</article>
+	</main>
 </Layout>
 
+<style>
+	/* A wall of squares with no gutters: 1 across on phones, then 2, 3 and 4 as the window
+	   widens. Burrow takes a 2×2 block wherever there's room for one. */
+	.wall {
+		display: grid;
+		grid-template-columns: 1fr;
+		grid-auto-flow: dense;
+		background: #000;
+		min-height: 100vh;
+	}
+	@media (min-width: 680px) { .wall { grid-template-columns: repeat(2, 1fr); } .hero { grid-column: span 2; grid-row: span 2; } }
+	@media (min-width: 960px) { .wall { grid-template-columns: repeat(3, 1fr); } }
+	@media (min-width: 1280px) { .wall { grid-template-columns: repeat(4, 1fr); } }
 
+	.tile {
+		position: relative;
+		aspect-ratio: 1;
+		overflow: hidden;
+		background: var(--c);
+		color: #000;
+		font-family: 'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	}
+
+	/* Full-bleed artwork behind the labels. */
+	.cover, .art { position: absolute; inset: 0; display: grid; place-items: center; text-decoration: none; }
+	.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms ease; }
+	.hero .cover img { object-position: 42% 50%; }
+	.photo .cover img { object-position: 50% 18%; }
+	.art {
+		background:
+			radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.22), transparent 55%),
+			var(--c);
+	}
+	.art img {
+		width: 46%;
+		height: auto;
+		border-radius: 22%;
+		box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.5);
+		transition: transform 400ms ease;
+	}
+	.glyph {
+		font-size: clamp(64px, 11vw, 150px);
+		letter-spacing: -0.06em;
+		color: rgba(0, 0, 0, 0.18);
+		line-height: 1;
+	}
+	.tile:hover .cover img, .tile:hover .art img { transform: scale(1.05) rotate(-1deg); }
+
+	/* Labels: chunky stamped blocks, the name in the tile's own colour. */
+	.labels { position: absolute; left: 14px; right: 14px; top: 14px; display: grid; gap: 8px; justify-items: start; }
+	h1, h2, .line {
+		margin: 0;
+		display: inline;
+		padding: 2px 10px 4px;
+		box-decoration-break: clone;
+		-webkit-box-decoration-break: clone;
+		line-height: 1.35;
+		width: fit-content;
+	}
+	h1, h2 { background: #000; color: var(--c); font-size: clamp(22px, 2.4vw, 32px); letter-spacing: -0.01em; }
+	.hero h1 { font-size: clamp(34px, 5vw, 72px); }
+	h1 a, h2 a { color: inherit; text-decoration: none; }
+	.line { background: #fff; color: #000; font-size: clamp(13px, 1.1vw, 16px); max-width: 90%; }
+	.hero .line { font-size: clamp(15px, 1.5vw, 21px); }
+
+	.links { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+	.pill {
+		background: #000; color: #fff; text-decoration: none;
+		font-size: 13px; padding: 7px 12px; border-radius: 999px;
+		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700;
+	}
+	a.pill:hover, a.pill:focus-visible { background: #fff; color: #000; outline: 3px solid #000; }
+	.pill.soon { background: rgba(0, 0, 0, 0.55); }
+
+	/* The intro tile: paper, black words. */
+	.intro h2 { background: #000; color: #fffdf8; }
+	.intro .line { background: #f0973a; }
+	.facts {
+		position: absolute; left: 24px; right: 24px; bottom: 22px; margin: 0;
+		font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-weight: 700;
+		font-size: clamp(14px, 1.2vw, 17px); line-height: 1.45;
+	}
+	.facts a { color: #000; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+	.facts a:hover { color: #e8432e; }
+
+	.word .glyph { color: rgba(0, 0, 0, 0.2); }
+
+	a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+	@media (prefers-reduced-motion: reduce) { .cover img, .art img { transition: none; } .tile:hover .cover img, .tile:hover .art img { transform: none; } }
+</style>
