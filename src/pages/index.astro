@@ -96,7 +96,6 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 			<div class="p-foot">
 				<div class="beats" role="tablist" aria-label="Intro lines"></div>
 				<a class="contact" href="mailto:hi@justinpoh.dev" aria-label="Email me at hi@justinpoh.dev">
-					<span class="say" aria-hidden="true">say hi</span>
 					<span class="addr" data-done="copied!">hi@justinpoh.dev</span>
 				</a>
 			</div>
@@ -811,8 +810,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.beats :global(button[aria-selected='true']) { width: 7cqi; min-width: 22px; background: var(--denim); }
 	.beats :global(button:focus-visible) { outline: 2px solid var(--roots); outline-offset: 2px; }
 
-	/* Contact: bookends the card. A "say hi" tag like the "hi, i'm" one up top, then the address
-	   in the name's font. Click opens mail and copies the address. */
+	/* Contact: the address in the name's font. Click opens mail and copies the address. */
 	.contact {
 		justify-self: start;
 		display: grid;
@@ -823,19 +821,6 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		font-family: var(--cute);
 		font-weight: 600;
 	}
-	.say {
-		position: relative;
-		padding: 0.9cqi 2.8cqi;
-		border-radius: 999px;
-		background: #fff;
-		font-size: clamp(10px, 3cqi, 14px);
-		box-shadow: 0 0.6cqi 0 rgba(47, 74, 109, 0.22);
-		transform-origin: 3.5cqi 120%;
-		transition: rotate 350ms cubic-bezier(0.3, 1.6, 0.5, 1), background 200ms, color 200ms;
-	}
-	.say::after { content: ''; position: absolute; left: 3.5cqi; bottom: -1.4cqi; border: 1.5cqi solid transparent; border-top-color: #fff; border-bottom: 0; transition: border-color 200ms; }
-	.contact:hover .say, .contact:focus-visible .say { rotate: -6deg; background: var(--denim); color: #fff; }
-	.contact:hover .say::after, .contact:focus-visible .say::after { border-top-color: var(--denim); }
 	.addr {
 		position: relative;
 		white-space: nowrap;
@@ -1082,6 +1067,6 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	@media (prefers-reduced-motion: reduce) {
 		.sheet, .spark, .next, .beat a::after, .rc-live i { animation: none; }
 		.profile.js .p-face, .profile.js .p-hi, .profile.js h1 .ch, .profile.js .bubble, .profile.js .contact { animation: none; }
-		.icon img, .p-face, .say, .addr, .addr::after, .badge { transition: none; }
+		.icon img, .p-face, .addr, .addr::after, .badge { transition: none; }
 	}
 </style>
