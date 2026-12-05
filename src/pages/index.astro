@@ -36,7 +36,6 @@ const placeholders: Placeholder[] = [
 	{ name: 'say hi', href: 'mailto:aprecisapp@gmail.com' },
 ];
 const external = (href: string) => href.startsWith('http');
-const pad = (n: number) => String(n).padStart(2, '0');
 
 // Type: Cormorant Garamond for display, Jost for text, JetBrains Mono for small labels.
 const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&family=JetBrains+Mono:wght@400;500';
@@ -51,10 +50,8 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		<!-- ───────────── Profile (first) ───────────── -->
 		<article class="tile profile">
 			<div class="profile-body">
-				<p class="p-kicker">N°01 · the maker</p>
 				<h1>Justin<br /><em>Poh</em></h1>
 				<p class="bio">I make small, careful apps for Apple platforms.</p>
-				<p class="p-meta">Singapore · SMU<br />Apple Developer Academy</p>
 				<nav class="p-links">
 					<span class="p-small">
 						<a href="mailto:aprecisapp@gmail.com">Email</a>
@@ -77,7 +74,6 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 			</div>
 
 			<header class="hero-head">
-				<p class="kicker"><span>N°02</span> featured app</p>
 				<h2><a href={aprecis.appStore} target="_blank" rel="noreferrer">Aprecis</a></h2>
 				<p class="tagline">AI papers, <em>read beautifully.</em></p>
 			</header>
@@ -150,9 +146,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		{
 			placeholders.map((p, i) => (
 				<a class="tile ph" href={p.href} target={external(p.href) ? '_blank' : undefined} rel="noreferrer">
-					<span class="ph-n">{pad(i + 3)}</span>
 					<span class="ph-name">{p.name}</span>
-					<span class="ph-tag">placeholder</span>
 				</a>
 			))
 		}
@@ -167,6 +161,8 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 </Layout>
 
 <script>
+	// The favicon chibi follows the pointer. Everything here is written to stay on the compositor:
+	// one rAF loop, transforms only, no per-frame filters or blend modes, and no DOM reads per frame.
 	const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const chibi = document.querySelector<HTMLElement>('.chibi');
@@ -176,113 +172,140 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	if (fine && chibi && body && dot) {
 		document.documentElement.classList.add('chibi-on');
 
-		// The chibi rests a little below and to the right of the pointer, so it never covers what you click.
-		const OFFSET = { x: 26, y: 8 };
-		const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
-		const pos = { x: mouse.x, y: mouse.y };
-		let lastMove = performance.now();
-		let shown = false;
+		// Rests a little below and to the right of the pointer, so it never covers what you click.
+		const OFFSET_X = 24;
+		const OFFSET_Y = 10;
 
-		addEventListener('pointermove', (e) => {
-			mouse.x = e.clientX;
-			mouse.y = e.clientY;
-			lastMove = performance.now();
-			dot.style.transform = `translate(${mouse.x}px, ${mouse.y}px)`;
-			if (!shown) {
-				shown = true;
-				pos.x = mouse.x + OFFSET.x;
-				pos.y = mouse.y + OFFSET.y;
-				chibi.classList.add('show');
-				dot.classList.add('show');
-			}
-			const overLink = (e.target as Element | null)?.closest('a, button');
-			chibi.classList.toggle('excited', Boolean(overLink));
-			dot.classList.toggle('on-link', Boolean(overLink));
-		});
+		// Position: a slightly under-damped spring (damping ratio 0.72), so it lags, overshoots a touch and settles.
+		const K = 140;
+		const C = 2 * Math.sqrt(K) * 0.72;
+		// Swing: the body leans against its own velocity, and that lean is itself a spring, so it rocks
+		// back past upright and settles instead of snapping. Driving it from velocity (not raw
+		// acceleration) keeps uneven pointer events from making it jitter.
+		const LEAN_PER_PX_S = 0.00042; // radians of lean per px/s of horizontal speed
+		const LEAN_MAX = 0.45; // ≈ 26°
+		const KA = 95;
+		const CA = 2 * Math.sqrt(KA) * 0.38; // bouncier than the position spring
+		const STEP = 1 / 240; // fixed physics step, independent of the display's frame rate
+
+		let mx = innerWidth / 2;
+		let my = innerHeight / 2;
+		let px = mx + OFFSET_X;
+		let py = my + OFFSET_Y;
+		let vx = 0;
+		let vy = 0;
+		let ang = 0;
+		let angV = 0;
+		let stretch = 0;
+		let lastMove = 0;
+		let shown = false;
+		let hoverEl: Element | null = null;
+		let excited = false;
+		let prev = 0;
+		let acc = 0;
+
+		addEventListener(
+			'pointermove',
+			(e) => {
+				mx = e.clientX;
+				my = e.clientY;
+				lastMove = e.timeStamp;
+				hoverEl = e.target instanceof Element ? e.target : null;
+				if (!shown) {
+					shown = true;
+					px = mx + OFFSET_X;
+					py = my + OFFSET_Y;
+					vx = vy = ang = angV = 0;
+					chibi.classList.add('show');
+					dot.classList.add('show');
+				}
+			},
+			{ passive: true },
+		);
 		document.addEventListener('pointerleave', () => {
 			shown = false;
 			chibi.classList.remove('show');
 			dot.classList.remove('show');
 		});
 
-		// Click: a squish and a little burst of hearts.
+		// Click: a squish, a kick upward, and a little burst of hearts.
 		addEventListener('pointerdown', (e) => {
 			body.classList.remove('boop');
 			void body.offsetWidth;
 			body.classList.add('boop');
 			if (still) return;
+			vy -= 260;
 			const glyphs = ['♥', '✦', '♥', '✧', '♥'];
 			for (let i = 0; i < 5; i++) {
 				const h = document.createElement('span');
 				h.className = 'heart';
 				h.textContent = glyphs[i];
-				const angle = -Math.PI / 2 + (i - 2) * 0.45;
+				const a = -Math.PI / 2 + (i - 2) * 0.45;
 				h.style.left = `${e.clientX}px`;
 				h.style.top = `${e.clientY}px`;
-				h.style.setProperty('--dx', `${Math.cos(angle) * 46}px`);
-				h.style.setProperty('--dy', `${Math.sin(angle) * 46}px`);
+				h.style.setProperty('--dx', `${Math.cos(a) * 46}px`);
+				h.style.setProperty('--dy', `${Math.sin(a) * 46}px`);
 				h.style.setProperty('--c', i % 2 ? '#86cbb9' : '#f29bab');
 				document.body.appendChild(h);
 				h.addEventListener('animationend', () => h.remove());
 			}
 		});
 
-		// Physics, integrated per frame with a real time step:
-		//  · position: a damped spring pulls the chibi toward the pointer, so it lags, overshoots and settles;
-		//  · tilt: a pendulum hanging from its head, swung by the body's own acceleration;
-		//  · shape: squash and stretch along the direction of travel, scaled by speed.
-		const vel = { x: 0, y: 0 };
-		let theta = 0; // pendulum angle, radians
-		let omega = 0; // angular velocity
-		let prev = performance.now();
-		const K = 170; // spring stiffness
-		const C = 15; // spring damping (under-damped: a little bounce)
-		const G_OVER_L = 38; // gravity over pendulum length
-		const SWING = 0.0016; // how strongly acceleration swings the pendulum
-		const ANG_DAMP = 5.5;
-
-		const tick = (t: number) => {
-			const dt = Math.min(1 / 30, (t - prev) / 1000) || 1 / 60;
-			prev = t;
-			const idleFor = t - lastMove - 1400;
-			let tx = mouse.x + OFFSET.x;
-			let ty = mouse.y + OFFSET.y;
-			// Left alone, it wanders in a lazy figure-eight around the pointer.
-			if (idleFor > 0 && !still) {
-				const ramp = Math.min(1, idleFor / 1500);
-				tx += Math.sin(t / 900) * 34 * ramp;
-				ty += Math.sin(t / 450) * 14 * ramp;
+		const step = (t: number, dt: number) => {
+			let tx = mx + OFFSET_X;
+			let ty = my + OFFSET_Y;
+			// Left alone, it drifts in a lazy figure-eight around the pointer.
+			const idle = (t - lastMove - 1500) / 1800;
+			if (idle > 0) {
+				const r = Math.min(1, idle);
+				const e = r * r * (3 - 2 * r);
+				tx += Math.sin(t / 1100) * 30 * e;
+				ty += Math.sin(t / 550) * 12 * e;
 			}
+			// Semi-implicit Euler: update velocity first, then position. Stable at this step size.
+			vx += (K * (tx - px) - C * vx) * dt;
+			vy += (K * (ty - py) - C * vy) * dt;
+			px += vx * dt;
+			py += vy * dt;
 
-			if (still) {
-				pos.x = tx;
-				pos.y = ty;
-				chibi.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-				requestAnimationFrame(tick);
-				return;
-			}
+			const leanTarget = LEAN_MAX * Math.tanh((vx * LEAN_PER_PX_S) / LEAN_MAX);
+			angV += (KA * (leanTarget - ang) - CA * angV) * dt;
+			ang += angV * dt;
 
-			const ax = K * (tx - pos.x) - C * vel.x;
-			const ay = K * (ty - pos.y) - C * vel.y;
-			vel.x += ax * dt;
-			vel.y += ay * dt;
-			pos.x += vel.x * dt;
-			pos.y += vel.y * dt;
-
-			// Pendulum hung from the head: gravity rights it; accelerating sideways leaves the body behind
-			// (positive CSS rotation is clockwise, which swings a hanging body to the left).
-			const alpha = -G_OVER_L * Math.sin(theta) + SWING * ax * Math.cos(theta) - ANG_DAMP * omega;
-			omega += alpha * dt;
-			theta = Math.max(-0.7, Math.min(0.7, theta + omega * dt));
-
-			const speed = Math.hypot(vel.x, vel.y);
-			const stretch = Math.min(0.24, speed / 5000);
-			const dir = (Math.atan2(vel.y, vel.x) * 180) / Math.PI;
-			body.style.transform = `rotate(${dir}deg) scale(${1 + stretch}, ${1 - stretch * 0.7}) rotate(${-dir}deg)`;
-			chibi.style.transform = `translate(${pos.x}px, ${pos.y}px) rotate(${(theta * 180) / Math.PI}deg)`;
-			requestAnimationFrame(tick);
+			const speed = Math.hypot(vx, vy);
+			stretch += (Math.min(0.16, speed / 6500) - stretch) * Math.min(1, dt * 18);
 		};
-		requestAnimationFrame(tick);
+
+		const frame = (t: number) => {
+			if (!prev) prev = t;
+			acc += Math.min(0.1, (t - prev) / 1000);
+			prev = t;
+			if (still) {
+				px = mx + OFFSET_X;
+				py = my + OFFSET_Y;
+				acc = 0;
+			} else {
+				while (acc >= STEP) {
+					step(t, STEP);
+					acc -= STEP;
+				}
+			}
+
+			dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+			chibi.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${ang}rad)`;
+			// Stretch along the direction of travel, squash across it. Upright when nearly still.
+			const dir = stretch > 0.004 ? Math.atan2(vy, vx) : 0;
+			body.style.transform = `rotate(${dir}rad) scale(${1 + stretch}, ${1 - stretch * 0.6}) rotate(${-dir}rad)`;
+
+			const overLink = Boolean(hoverEl && hoverEl.closest('a, button'));
+			if (overLink !== excited) {
+				excited = overLink;
+				chibi.classList.toggle('excited', excited);
+				dot.classList.toggle('on-link', excited);
+			}
+			requestAnimationFrame(frame);
+		};
+		requestAnimationFrame(frame);
 	}
 </script>
 
@@ -324,23 +347,23 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	:global(html.chibi-on), :global(html.chibi-on *) { cursor: none !important; }
 	.chibi, .pointer-dot { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 250ms ease; }
 	.chibi.show, .pointer-dot.show { opacity: 1; }
-	.chibi { width: 0; height: 0; will-change: transform; }
+	.chibi { width: 0; height: 0; will-change: transform; contain: layout style; }
 	.chibi-body {
 		position: absolute;
 		width: 54px;
 		left: -27px;
 		top: -6px; /* the pivot sits at the top of its head */
 		transform-origin: 50% 50%;
+		will-change: transform;
 		transition: scale 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
-		filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
 	}
-	.chibi-body img { display: block; width: 100%; height: auto; }
+	.chibi-body img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35)); }
 	.chibi.excited .chibi-body { scale: 1.28; animation: wiggle 420ms ease-in-out infinite; }
 	@keyframes wiggle { 0%, 100% { rotate: -7deg; } 50% { rotate: 7deg; } }
 	.chibi-body:global(.boop) { animation: boop 380ms cubic-bezier(0.3, 1.6, 0.5, 1); }
 	@keyframes boop { 0% { scale: 1; } 30% { scale: 1.25 0.78; } 60% { scale: 0.9 1.18; } 100% { scale: 1; } }
 
-	.pointer-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #f1ebdd; mix-blend-mode: difference; transition: opacity 250ms ease, scale 200ms ease; }
+	.pointer-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #f1ebdd; box-shadow: 0 0 0 2px rgba(10, 21, 19, 0.55); will-change: transform; transition: opacity 250ms ease, scale 200ms ease; }
 	.pointer-dot.on-link { scale: 1.8; }
 
 	:global(.heart) {
@@ -386,17 +409,15 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		pointer-events: none;
 	}
 	.profile-body { display: flex; flex-direction: column; padding: 7cqi 4cqi 7cqi 7cqi; min-width: 0; position: relative; z-index: 1; }
-	.p-kicker { margin: 0; font-family: var(--mono); font-size: clamp(9px, 2.6cqi, 11px); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass-ink); }
 	.profile h1 {
-		margin: 4cqi 0 0;
+		margin: 0;
 		font-size: clamp(36px, 13.5cqi, 64px);
 		line-height: 0.86;
 		letter-spacing: var(--ds);
 	}
 	.profile h1 em { color: var(--brass-ink); }
 	.bio { margin: 4.5cqi 0 0; font-size: clamp(12.5px, 3.7cqi, 16px); line-height: 1.4; color: rgba(20, 27, 45, 0.8); }
-	.p-meta { margin: auto 0 0; font-family: var(--mono); font-size: clamp(8.5px, 2.4cqi, 10.5px); line-height: 1.6; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(20, 27, 45, 0.6); }
-	.p-links { display: grid; gap: 2.6cqi; margin-top: 4cqi; justify-items: start; }
+	.p-links { display: grid; gap: 2.6cqi; margin-top: auto; justify-items: start; }
 	.p-small { display: flex; flex-wrap: wrap; gap: 0.6em 1em; font-size: clamp(11px, 3cqi, 13px); }
 	.p-small a { color: var(--navy); text-decoration: none; font-weight: 500; }
 	.p-small a:hover { color: var(--brass-ink); }
@@ -442,8 +463,6 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.hero-bg::after { content: ''; position: absolute; inset: 0; background-image: var(--grain); opacity: 0.09; mix-blend-mode: overlay; }
 
 	.hero-head { position: relative; z-index: 3; }
-	.kicker { margin: 0 0 2cqi; font-family: var(--mono); font-size: clamp(9px, 2.6cqi, 11px); letter-spacing: 0.14em; text-transform: uppercase; color: var(--jade-dim); }
-	.kicker span { color: var(--brass); margin-right: 0.6em; }
 	.hero h2 { margin: 0; font-size: clamp(36px, 13.5cqi, 64px); line-height: 0.88; letter-spacing: var(--ds); }
 	.hero h2 a { color: var(--ivory); text-decoration: none; }
 	.tagline { margin: 1.5cqi 0 0; font-size: clamp(15px, 4.6cqi, 21px); line-height: 1.1; color: rgba(241, 235, 221, 0.78); }
@@ -543,7 +562,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.ph {
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
+		justify-content: flex-end;
 		padding: var(--pad);
 		box-sizing: border-box;
 		text-decoration: none;
@@ -552,10 +571,8 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		transition: color 200ms, background-color 200ms;
 	}
 	.ph:hover { color: rgba(241, 235, 221, 0.75); background-color: #121a19; }
-	.ph-n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; }
 	.ph-name { font-size: clamp(28px, 12cqi, 52px); line-height: 1; letter-spacing: var(--ds); color: rgba(241, 235, 221, 0.55); }
 	.ph:hover .ph-name { color: var(--ivory); }
-	.ph-tag { align-self: flex-start; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; padding: 4px 8px; background: rgba(241, 235, 221, 0.06); border-radius: 3px; }
 
 	@media (prefers-reduced-motion: reduce) {
 		.sheet { animation: none; }
