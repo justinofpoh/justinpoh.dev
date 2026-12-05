@@ -47,30 +47,58 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	</Fragment>
 
 	<main class="wall">
-		<!-- ───────────── Profile (first): a sticker-book card in the plush's colours ───────────── -->
+		<!-- ───────────── Profile (first): in the chibi's own colours; the chibi tells the intro ───────────── -->
 		<article class="tile profile">
-			<span class="spark k1" aria-hidden="true">✦</span>
-			<span class="spark k2" aria-hidden="true">♡</span>
-			<span class="spark k3" aria-hidden="true">✧</span>
-			<span class="spark k4" aria-hidden="true">✦</span>
+			<div class="p-inner">
+				<div class="p-left">
+					<div class="p-name">
+						<p class="p-hi">hi, i'm</p>
+						<h1 aria-label="Justin Poh"><span class="first">Justin</span> <span class="last">Poh</span></h1>
+					</div>
 
-			<div class="p-text">
-				<p class="p-hi">hi, i'm</p>
-				<h1>Justin <span>Poh</span></h1>
-				<p class="bio">I make small, careful apps for Apple platforms.</p>
+			<!-- The intro, told one line at a time. Without JavaScript (and for screen readers) the
+			     whole text is in .story-all; the script swaps in the animated bubble. -->
+			<div class="story">
+				<div class="bubble" aria-hidden="true"><p class="beat"></p></div>
+				<div class="story-all">
+					<p data-beat>I’m a sophomore student at Singapore Management University studying Information Systems.</p>
+					<p data-beat>
+						Currently, I am away from school to pursue development in Apple platforms at the
+						<a href="https://developer.apple.com/academies/" target="_blank" rel="noreferrer">Apple Developer Academy</a>.
+					</p>
+					<p data-beat>
+						In school, I led the
+						<a href="https://www.linkedin.com/posts/sgsmuscis_computingatsmu-sgsmuscis-beyondtech-activity-7449260762180677632-UXg0/" target="_blank" rel="noreferrer">product space</a>
+						and gained experience <a href="/protege-team.html#justin-poh">analyzing live startup deals</a>.
+					</p>
+					<p data-beat>
+						It pushed me towards building with greater ownership, leading to launching my
+						<a href="https://apps.apple.com/id/app/aprecis-read-ai-papers/id6766909567" target="_blank" rel="noreferrer">first iOS app</a>
+						in April 2026.
+					</p>
+				</div>
 			</div>
 
-			<div class="p-photo">
-				<img class="p-face" src="/images/about-photo.jpg" alt="Justin Poh" loading="eager" />
-				<img class="p-plush" src="/images/chibi-buddy.png" alt="" aria-hidden="true" width="160" height="152" />
+			<div class="p-foot">
+				<div class="beats" role="tablist" aria-label="Intro lines"></div>
+				<nav class="p-chips" aria-label="Contact and profiles">
+					<a class="chip c1" href="mailto:aprecisapp@gmail.com">Email</a>
+					<a class="chip c2" href="https://github.com/justinofpoh" target="_blank" rel="noreferrer">GitHub</a>
+					<a class="chip c3" href="https://www.linkedin.com/in/justinofpoh/" target="_blank" rel="noreferrer">LinkedIn</a>
+					<a class="chip c4" href="https://x.com/justinofpoh" target="_blank" rel="noreferrer">X</a>
+				</nav>
 			</div>
+				</div>
 
-			<nav class="p-chips" aria-label="Contact and profiles">
-				<a class="chip c-pink" href="mailto:aprecisapp@gmail.com">✉ Email</a>
-				<a class="chip c-butter" href="https://github.com/justinofpoh" target="_blank" rel="noreferrer">GitHub</a>
-				<a class="chip c-mint" href="https://www.linkedin.com/in/justinofpoh/" target="_blank" rel="noreferrer">LinkedIn</a>
-				<a class="chip c-lilac" href="https://x.com/justinofpoh" target="_blank" rel="noreferrer">X</a>
-			</nav>
+				<div class="p-photo">
+					<img class="p-face" src="/images/about-photo.jpg" alt="Justin Poh" loading="eager" />
+				</div>
+				<span class="spark k1" aria-hidden="true">✦</span>
+				<span class="spark k2" aria-hidden="true">♡</span>
+				<span class="spark k3" aria-hidden="true">✧</span>
+				<span class="spark k4" aria-hidden="true">✦</span>
+				<div class="p-shine" aria-hidden="true"></div>
+			</div>
 		</article>
 
 		<!-- ───────────── Aprecis ───────────── -->
@@ -223,28 +251,88 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 			chibi.classList.remove('show');
 		});
 
-		// Click: a squish, a kick to the swing, and a little burst of hearts.
+		// Click: a squish, a kick to the swing, and a burst of mini chibis.
 		addEventListener('pointerdown', (e) => {
 			body.classList.remove('boop');
 			void body.offsetWidth;
 			body.classList.add('boop');
 			if (still) return;
 			angV += ang >= 0 ? -3.2 : 3.2;
-			const glyphs = ['♥', '✦', '♥', '✧', '♥'];
-			for (let i = 0; i < 5; i++) {
-				const h = document.createElement('span');
-				h.className = 'heart';
-				h.textContent = glyphs[i];
-				const a = -Math.PI / 2 + (i - 2) * 0.45;
-				h.style.left = `${e.clientX}px`;
-				h.style.top = `${e.clientY}px`;
-				h.style.setProperty('--dx', `${Math.cos(a) * 46}px`);
-				h.style.setProperty('--dy', `${Math.sin(a) * 46}px`);
-				h.style.setProperty('--c', i % 2 ? '#86cbb9' : '#f29bab');
-				document.body.appendChild(h);
-				h.addEventListener('animationend', () => h.remove());
-			}
+			dropChibis(e.clientX, e.clientY);
 		});
+
+		// Click: mini chibis burst out, fall under gravity, spin, bounce off the bottom of the window
+		// and fade. One shared loop runs only while any are alive.
+		type Drop = { el: HTMLImageElement; x: number; y: number; vx: number; vy: number; r: number; vr: number; age: number; size: number };
+		const drops: Drop[] = [];
+		const GRAVITY = 2200; // px/s²
+		const BOUNCE = 0.55; // energy kept on each bounce
+		const LIFE = 2.4; // seconds
+		let dropRaf = 0;
+		let dropPrev = 0;
+		const dropChibis = (x: number, y: number) => {
+			const n = 3 + Math.floor(Math.random() * 2);
+			for (let i = 0; i < n; i++) {
+				if (drops.length > 40) drops.shift()?.el.remove();
+				const el = document.createElement('img');
+				el.src = '/images/chibi-buddy.png';
+				el.alt = '';
+				el.className = 'mini-chibi';
+				const size = 22 + Math.random() * 16;
+				el.style.width = `${size}px`;
+				document.body.appendChild(el);
+				const spread = (i - (n - 1) / 2) / n;
+				drops.push({
+					el,
+					x,
+					y,
+					vx: spread * 520 + (Math.random() - 0.5) * 160,
+					vy: -520 - Math.random() * 380,
+					r: (Math.random() - 0.5) * 40,
+					vr: (Math.random() - 0.5) * 900,
+					age: 0,
+					size,
+				});
+			}
+			if (!dropRaf) {
+				dropPrev = 0;
+				dropRaf = requestAnimationFrame(dropLoop);
+			}
+		};
+		const dropLoop = (t: number) => {
+			const dt = dropPrev ? Math.min(0.04, (t - dropPrev) / 1000) : 1 / 60;
+			dropPrev = t;
+			const floor = innerHeight;
+			const right = innerWidth;
+			for (let i = drops.length - 1; i >= 0; i--) {
+				const d = drops[i];
+				d.age += dt;
+				d.vy += GRAVITY * dt;
+				d.x += d.vx * dt;
+				d.y += d.vy * dt;
+				d.r += d.vr * dt;
+				const half = d.size / 2;
+				if (d.y > floor - half) {
+					d.y = floor - half;
+					d.vy = -Math.abs(d.vy) * BOUNCE;
+					d.vx *= 0.8;
+					d.vr *= 0.6;
+				}
+				if (d.x < half || d.x > right - half) {
+					d.x = Math.max(half, Math.min(right - half, d.x));
+					d.vx = -d.vx * BOUNCE;
+				}
+				const fade = d.age > LIFE - 0.5 ? Math.max(0, (LIFE - d.age) / 0.5) : 1;
+				const pop = Math.min(1, d.age / 0.12);
+				d.el.style.opacity = String(fade);
+				d.el.style.transform = `translate3d(${d.x - half}px, ${d.y - half}px, 0) rotate(${d.r}deg) scale(${pop})`;
+				if (d.age >= LIFE) {
+					d.el.remove();
+					drops.splice(i, 1);
+				}
+			}
+			dropRaf = drops.length ? requestAnimationFrame(dropLoop) : 0;
+		};
 
 		const frame = (t: number) => {
 			const dt = prev ? Math.min(0.1, (t - prev) / 1000) : 1 / 60;
@@ -283,6 +371,135 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 			requestAnimationFrame(frame);
 		};
 		requestAnimationFrame(frame);
+	}
+</script>
+
+<script>
+	// The profile intro, told one line at a time. Words pop in on a stagger, the bubble
+	// bounces between lines, the dots show progress and can be clicked. Pauses while hovered.
+	const card = document.querySelector<HTMLElement>('.profile');
+	const bubble = card?.querySelector<HTMLElement>('.bubble');
+	const beatEl = card?.querySelector<HTMLElement>('.beat');
+	const dotsEl = card?.querySelector<HTMLElement>('.beats');
+	const sources = card ? [...card.querySelectorAll<HTMLElement>('[data-beat]')] : [];
+	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (card && bubble && beatEl && dotsEl && sources.length) {
+		card.classList.add('js');
+
+		// Name letters hop in one by one.
+		card.querySelectorAll<HTMLElement>('h1 .first, h1 .last').forEach((part, p) => {
+			const text = part.textContent ?? '';
+			part.textContent = '';
+			[...text].forEach((ch, i) => {
+				const span = document.createElement('span');
+				span.className = 'ch';
+				span.textContent = ch;
+				span.style.setProperty('--i', String(i + p * 7));
+				part.appendChild(span);
+			});
+		});
+
+		// Wrap every word (including those inside links) so each can animate on its own.
+		const wordify = (root: Node, counter: { i: number }) => {
+			for (const node of [...root.childNodes]) {
+				if (node.nodeType === Node.TEXT_NODE) {
+					const parts = (node.textContent ?? '').replace(/\s+/g, ' ').split(/(\s)/);
+					const frag = document.createDocumentFragment();
+					for (const part of parts) {
+						if (!part) continue;
+						if (part === ' ') {
+							frag.appendChild(document.createTextNode(' '));
+							continue;
+						}
+						const w = document.createElement('span');
+						w.className = 'w';
+						w.textContent = part;
+						w.style.setProperty('--i', String(counter.i++));
+						frag.appendChild(w);
+					}
+					node.parentNode?.replaceChild(frag, node);
+				} else if (node.nodeType === Node.ELEMENT_NODE) {
+					wordify(node, counter);
+				}
+			}
+		};
+
+		const dots = sources.map((_, i) => {
+			const b = document.createElement('button');
+			b.type = 'button';
+			b.setAttribute('role', 'tab');
+			b.setAttribute('aria-label', `Line ${i + 1} of ${sources.length}`);
+			b.addEventListener('click', () => show(i, true));
+			dotsEl.appendChild(b);
+			return b;
+		});
+
+		let current = -1;
+		let timer = 0;
+		let hovering = false;
+
+		const show = (i: number, now = false) => {
+			window.clearTimeout(timer);
+			const swap = () => {
+				current = i;
+				const clone = sources[i].cloneNode(true) as HTMLElement;
+				beatEl.innerHTML = '';
+				const counter = { i: 0 };
+				while (clone.firstChild) beatEl.appendChild(clone.firstChild);
+				if (!calm) wordify(beatEl, counter);
+				dots.forEach((d, j) => d.setAttribute('aria-selected', String(j === i)));
+				bubble.classList.remove('out', 'pop');
+				void bubble.offsetWidth;
+				if (!calm) bubble.classList.add('pop');
+				schedule(1800 + counter.i * 140);
+			};
+			if (current === -1 || now || calm) swap();
+			else {
+				bubble.classList.add('out');
+				window.setTimeout(swap, 220);
+			}
+		};
+		const schedule = (ms: number) => {
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				if (hovering) return schedule(800);
+				show((current + 1) % sources.length);
+			}, ms);
+		};
+
+		card.addEventListener('pointerenter', () => (hovering = true));
+		card.addEventListener('pointerleave', () => (hovering = false));
+		// 3D tilt toward the pointer, with a light that follows it.
+		if (!calm && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+			let raf = 0;
+			card.addEventListener('pointermove', (e) => {
+				const r = card.getBoundingClientRect();
+				const x = (e.clientX - r.left) / r.width;
+				const y = (e.clientY - r.top) / r.height;
+				cancelAnimationFrame(raf);
+				raf = requestAnimationFrame(() => {
+					card.classList.add('tilting');
+					card.style.setProperty('--ry', `${(x - 0.5) * 16}deg`);
+					card.style.setProperty('--rx', `${(0.5 - y) * 14}deg`);
+					card.style.setProperty('--px', String((x - 0.5) * 2));
+					card.style.setProperty('--py', String((y - 0.5) * 2));
+					card.style.setProperty('--sx', `${x * 100}%`);
+					card.style.setProperty('--sy', `${y * 100}%`);
+				});
+			});
+			card.addEventListener('pointerleave', () => {
+				cancelAnimationFrame(raf);
+				card.classList.remove('tilting');
+				card.style.setProperty('--ry', '0deg');
+				card.style.setProperty('--rx', '0deg');
+				card.style.setProperty('--px', '0');
+				card.style.setProperty('--py', '0');
+			});
+		}
+
+		// Wait for the entrance animation before the first line.
+		window.setTimeout(() => show(0, true), calm ? 0 : 950);
 	}
 </script>
 
@@ -341,20 +558,15 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	@keyframes boop { 0% { scale: 1; } 30% { scale: 1.25 0.78; } 60% { scale: 0.9 1.18; } 100% { scale: 1; } }
 
 
-	:global(.heart) {
+	:global(.mini-chibi) {
 		position: fixed;
-		z-index: 1001;
+		left: 0;
+		top: 0;
+		z-index: 999;
+		height: auto;
 		pointer-events: none;
-		font-size: 15px;
-		color: var(--c);
-		translate: -50% -50%;
-		animation: pop 700ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
-		text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-	}
-	@keyframes -global-pop {
-		0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
-		70% { opacity: 1; }
-		100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; }
+		will-change: transform, opacity;
+		filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
 	}
 	a:focus-visible { outline: 2px solid var(--jade); outline-offset: -4px; }
 
@@ -364,111 +576,205 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		font-weight: var(--dw);
 	}
 
-	/* ── Profile: cutesy, in the plush's own colours ─────────────────────────
-	   Peach skin, blush pink, butter-blonde hair and cocoa eyes; everything round and soft. */
+	/* ── Profile: in the chibi's own colours ─────────────────────────────────
+	   Sampled from the favicon plush: skin, platinum hair, dark roots, blush, brows, tank top. */
 	.profile {
-		--peach: #fde8da;
-		--cream: #fff7ef;
-		--blush: #f29bab;
-		--blush-deep: #e0647e;
-		--butter: #fbe6a6;
-		--mint: #c9ecdf;
-		--lilac: #e3d7f7;
-		--cocoa: #4a2f26;
+		--skin: #f5cbad;
+		--skin-soft: #fbe3d2;
+		--hair: #e5ccae;
+		--hair-soft: #f3e6d4;
+		--roots: #3d2f2d;
+		--blush: #e39986;
+		--brow: #a27061;
+		--ear: #c28162;
+		--tank: #f7f3f6;
 		--cute: 'Fredoka', 'Jost', system-ui, sans-serif;
 
-		color: var(--cocoa);
+		perspective: 900px;
+		color: var(--roots);
 		font-family: var(--cute);
 		background:
-			radial-gradient(circle at 18% 22%, rgba(242, 155, 171, 0.35), transparent 32%),
-			radial-gradient(circle at 88% 92%, rgba(251, 230, 166, 0.7), transparent 38%),
-			radial-gradient(rgba(242, 155, 171, 0.22) 1.4px, transparent 1.6px) 0 0 / 18px 18px,
-			linear-gradient(160deg, var(--cream), var(--peach));
+			radial-gradient(circle at 14% 18%, rgba(227, 153, 134, 0.28), transparent 30%),
+			radial-gradient(circle at 92% 96%, rgba(229, 204, 174, 0.75), transparent 40%),
+			radial-gradient(rgba(194, 129, 98, 0.16) 1.4px, transparent 1.6px) 0 0 / 18px 18px,
+			linear-gradient(165deg, var(--tank) 0%, var(--skin-soft) 60%, var(--skin) 130%);
 	}
 
-	.p-text { position: absolute; left: 7cqi; top: 8cqi; width: 46cqi; z-index: 2; }
+	/* The inner card tilts toward the pointer in 3D, and its layers slide against each other (parallax).
+	   Layers are moved in 2D on purpose: nested 3D depth inside a clipped tile drops some layers in Chrome. */
+	.p-inner {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-columns: 1fr 45%;
+		transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+		transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		will-change: transform;
+	}
+	.profile.tilting .p-inner, .profile.tilting .p-left, .profile.tilting .p-photo, .profile.tilting .spark { transition-duration: 120ms; }
+	.p-left {
+		display: flex;
+		flex-direction: column;
+		gap: 2.6cqi;
+		min-width: 0;
+		padding: var(--pad) 3cqi var(--pad) var(--pad);
+		translate: calc(var(--px, 0) * 5px) calc(var(--py, 0) * 4px);
+		transition: translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
 	.p-hi {
 		display: inline-block;
 		position: relative;
-		margin: 0 0 2.5cqi;
-		padding: 1.2cqi 3.2cqi;
+		margin: 0 0 2cqi;
+		padding: 0.9cqi 2.8cqi;
 		border-radius: 999px;
 		background: #fff;
-		color: var(--blush-deep);
+		color: var(--ear);
 		font-weight: 600;
-		font-size: clamp(11px, 3.4cqi, 15px);
-		box-shadow: 0 3px 0 rgba(224, 100, 126, 0.18);
+		font-size: clamp(10px, 3cqi, 14px);
+		box-shadow: 0 0.6cqi 0 rgba(194, 129, 98, 0.22);
 	}
-	/* Speech-bubble tail. */
-	.p-hi::after {
-		content: '';
-		position: absolute;
-		left: 4cqi;
-		bottom: -1.6cqi;
-		border: 1.8cqi solid transparent;
-		border-top-color: #fff;
-		border-bottom: 0;
-	}
-	.profile h1 {
-		margin: 0;
-		font-family: var(--cute);
-		font-weight: 600;
-		font-size: clamp(30px, 11.5cqi, 56px);
-		line-height: 0.95;
-		letter-spacing: -0.01em;
-	}
-	.profile h1 span { display: block; color: var(--blush-deep); }
-	.bio { margin: 3.5cqi 0 0; font-size: clamp(12px, 3.6cqi, 16px); line-height: 1.35; font-weight: 500; color: rgba(74, 47, 38, 0.78); }
+	.p-hi::after { content: ''; position: absolute; left: 3.5cqi; bottom: -1.4cqi; border: 1.5cqi solid transparent; border-top-color: #fff; border-bottom: 0; }
+	.profile h1 { margin: 0; font-family: var(--cute); font-weight: 600; font-size: clamp(22px, 8.6cqi, 42px); line-height: 0.92; letter-spacing: -0.01em; }
+	.profile h1 .first, .profile h1 .last { display: block; }
+	.profile h1 .last { color: var(--ear); }
+	.profile h1 .ch { display: inline-block; }
 
-	/* The photo as a round sticker, with the plush peeking over its edge. */
-	.p-photo { position: absolute; right: 6cqi; top: 13cqi; width: 40cqi; aspect-ratio: 1; z-index: 1; }
+	/* Right half: the photo as a tall rounded sticker. */
+	.p-photo { position: relative; padding: 3.2cqi 3.2cqi 3.2cqi 0; translate: calc(var(--px, 0) * -7px) calc(var(--py, 0) * -6px); transition: translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 	.p-face {
+		display: block;
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		object-position: 50% 8%;
-		border-radius: 50%;
-		box-shadow: 0 0 0 1.6cqi #fff, 0 2.4cqi 0 1.6cqi rgba(224, 100, 126, 0.18);
-		rotate: 4deg;
-		transition: rotate 400ms cubic-bezier(0.3, 1.6, 0.5, 1), scale 400ms cubic-bezier(0.3, 1.6, 0.5, 1);
+		object-position: 50% 10%;
+		border-radius: 6cqi;
+		box-shadow: 0 0 0 1.2cqi #fff, 0 2cqi 0 1.2cqi rgba(194, 129, 98, 0.25);
+		transition: scale 500ms cubic-bezier(0.3, 1.6, 0.5, 1);
 	}
-	.profile:hover .p-face { rotate: -3deg; scale: 1.04; }
-	.p-plush {
+	.profile:hover .p-face { scale: 1.02; }
+
+	/* A soft light that slides across as the card tilts. */
+	.p-shine {
 		position: absolute;
-		width: 21cqi;
-		height: auto;
-		right: -5cqi;
-		bottom: -9cqi;
-		rotate: 12deg;
-		filter: drop-shadow(0 1.2cqi 1.2cqi rgba(74, 47, 38, 0.2));
-		animation: peek 3.2s ease-in-out infinite;
+		inset: 0;
+		pointer-events: none;
+		background: radial-gradient(circle at var(--sx, 30%) var(--sy, 20%), rgba(255, 255, 255, 0.45), transparent 45%);
+		opacity: 0;
+		transition: opacity 400ms ease;
 	}
-	@keyframes peek { 0%, 100% { translate: 0 0; rotate: 12deg; } 50% { translate: 0 -1.6cqi; rotate: 6deg; } }
+	.profile.tilting .p-shine { opacity: 1; }
 
-	.spark { position: absolute; z-index: 1; color: var(--blush); font-size: 4.5cqi; animation: twinkle 2.6s ease-in-out infinite; pointer-events: none; }
-	.k1 { right: 8cqi; top: 6cqi; }
-	.k2 { right: 47cqi; top: 50cqi; font-size: 4cqi; color: var(--blush-deep); animation-delay: -0.8s; }
-	.k3 { right: 44cqi; top: 58cqi; color: #e0b54a; animation-delay: -1.6s; }
-	.k4 { left: 52cqi; top: 7cqi; font-size: 3cqi; color: #8fcfb9; animation-delay: -2.1s; }
-	@keyframes twinkle { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 0.6; opacity: 0.45; } }
+	.spark { position: absolute; z-index: 3; translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 10px); transition: translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1); color: var(--blush); font-size: 4.5cqi; animation: twinkle 2.6s ease-in-out infinite; pointer-events: none; }
+	.k1 { right: 5cqi; top: 5cqi; color: #fff; }
+	.k2 { right: 40cqi; top: 9cqi; font-size: 3.4cqi; color: var(--ear); animation-delay: -0.8s; }
+	.k3 { right: 7cqi; bottom: 18cqi; color: #fff; animation-delay: -1.6s; }
+	.k4 { right: 47cqi; bottom: 26cqi; font-size: 2.8cqi; color: var(--brow); animation-delay: -2.1s; }
+	@keyframes twinkle { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 0.55; opacity: 0.4; } }
 
-	.p-chips { position: absolute; left: 7cqi; right: 7cqi; bottom: 7cqi; display: flex; flex-wrap: wrap; gap: 2cqi; z-index: 2; }
-	.chip {
-		padding: 1.8cqi 3.6cqi;
+	/* ── The story ── */
+	.story { position: relative; z-index: 2; flex: 1; min-height: 0; display: flex; }
+	.story-all { font-size: clamp(10.5px, 3.3cqi, 15px); line-height: 1.42; color: rgba(61, 47, 45, 0.86); }
+	.story-all p { margin: 0 0 0.6em; }
+	.bubble { display: none; }
+
+	/* With JS: the full text stays for screen readers only, the bubble takes over. */
+	.profile.js .story-all { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.profile.js .bubble {
+		display: flex;
+		align-items: center;
+		position: relative;
+		width: 100%;
+		box-sizing: border-box;
+		padding: 3cqi 3.6cqi;
+		border-radius: 4.5cqi;
+		background: #fff;
+		box-shadow: 0 1.2cqi 0 rgba(194, 129, 98, 0.22), 0 3cqi 6cqi -3cqi rgba(61, 47, 45, 0.25);
+		transform-origin: 100% 70%;
+	}
+	/* Tail pointing up at the photo. */
+	.profile.js .bubble::before {
+		content: '';
+		position: absolute;
+		right: -2.2cqi;
+		bottom: 5cqi;
+		border: 2.4cqi solid transparent;
+		border-left-color: #fff;
+		border-right: 0;
+	}
+	.beat { margin: 0; font-size: clamp(11px, 3.75cqi, 17px); line-height: 1.32; font-weight: 500; color: var(--roots); }
+	.beat a, .story-all a {
+		color: var(--roots);
+		font-weight: 600;
+		text-decoration: none;
+		padding: 0 0.12em;
+		border-radius: 0.3em;
+		background: linear-gradient(transparent 50%, rgba(229, 204, 174, 0.95) 50%);
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+		transition: background 200ms;
+	}
+	.beat a:hover, .story-all a:hover { background: linear-gradient(var(--hair), var(--hair)); }
+
+	/* Each word pops in: up, un-blurred, with a springy overshoot. */
+	.beat :global(.w) {
+		display: inline-block;
+		opacity: 0;
+		translate: 0 0.55em;
+		scale: 0.5;
+		filter: blur(5px);
+		animation: wordIn 560ms cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+		animation-delay: calc(var(--i) * 42ms);
+	}
+	@keyframes wordIn { to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); } }
+	.bubble.pop { animation: bubblePop 520ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+	@keyframes bubblePop { 0% { scale: 0.82 0.7; } 45% { scale: 1.05 1.06; } 70% { scale: 0.98 0.97; } 100% { scale: 1; } }
+	.bubble.out { animation: bubbleOut 220ms ease-in forwards; }
+	@keyframes bubbleOut { to { scale: 0.9 0.8; opacity: 0.2; } }
+
+	.p-foot { position: relative; z-index: 2; display: grid; gap: 2.6cqi; }
+	.beats { display: flex; gap: 1.6cqi; }
+	.beats :global(button) {
+		all: unset;
+		width: 2.4cqi;
+		height: 2.4cqi;
+		min-width: 8px;
+		min-height: 8px;
 		border-radius: 999px;
-		color: var(--cocoa);
+		background: rgba(194, 129, 98, 0.3);
+		transition: width 400ms cubic-bezier(0.3, 1.6, 0.5, 1), background 300ms;
+	}
+	.beats :global(button[aria-selected='true']) { width: 7cqi; min-width: 22px; background: var(--ear); }
+	.beats :global(button:focus-visible) { outline: 2px solid var(--roots); outline-offset: 2px; }
+
+	.p-chips { display: flex; flex-wrap: wrap; gap: 1.6cqi; }
+	.chip {
+		padding: 1.3cqi 2.6cqi;
+		border-radius: 999px;
+		color: var(--roots);
 		text-decoration: none;
 		font-weight: 600;
-		font-size: clamp(11px, 3.4cqi, 15px);
-		box-shadow: 0 0.8cqi 0 rgba(74, 47, 38, 0.14);
+		font-size: clamp(10px, 2.9cqi, 13px);
+		box-shadow: 0 0.8cqi 0 rgba(61, 47, 45, 0.16);
 		transition: translate 250ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 250ms;
 	}
-	.chip:hover, .chip:focus-visible { translate: 0 -0.8cqi; box-shadow: 0 1.6cqi 0 rgba(74, 47, 38, 0.14); }
-	.chip:active { translate: 0 0.4cqi; box-shadow: 0 0.2cqi 0 rgba(74, 47, 38, 0.14); }
-	.c-pink { background: #ffd3dc; }
-	.c-butter { background: var(--butter); }
-	.c-mint { background: var(--mint); }
-	.c-lilac { background: var(--lilac); }
+	.chip:hover, .chip:focus-visible { translate: 0 -0.8cqi; box-shadow: 0 1.6cqi 0 rgba(61, 47, 45, 0.16); }
+	.chip:active { translate: 0 0.4cqi; box-shadow: 0 0.2cqi 0 rgba(61, 47, 45, 0.16); }
+	.c1 { background: var(--hair); }
+	.c2 { background: #fff; }
+	.c3 { background: var(--skin); }
+	.c4 { background: var(--roots); color: var(--hair-soft); }
+
+	/* ── Entrance: the card assembles itself once, on load ── */
+	.profile.js .p-face { animation: popIn 700ms cubic-bezier(0.3, 1.6, 0.5, 1) 80ms both; }
+	.profile.js .p-hi { animation: popIn 600ms cubic-bezier(0.3, 1.6, 0.5, 1) 380ms both; transform-origin: 0 100%; }
+	.profile.js h1 .ch { animation: hop 620ms cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(480ms + var(--i) * 45ms); }
+	.profile.js .bubble { animation: popIn 600ms cubic-bezier(0.3, 1.6, 0.5, 1) 900ms both; }
+	.profile.js .chip { animation: dropIn 600ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+	.profile.js .c1 { animation-delay: 1050ms; } .profile.js .c2 { animation-delay: 1120ms; } .profile.js .c3 { animation-delay: 1190ms; } .profile.js .c4 { animation-delay: 1260ms; }
+	@keyframes popIn { 0% { scale: 0; opacity: 0; } 100% { scale: 1; opacity: 1; } }
+	@keyframes hop { 0% { translate: 0 0.9em; opacity: 0; scale: 0.6 1.3; } 60% { scale: 1.15 0.85; opacity: 1; } 100% { translate: 0 0; scale: 1; } }
+	@keyframes dropIn { 0% { translate: 0 -2.5em; opacity: 0; } 100% { translate: 0 0; opacity: 1; } }
 
 	/* ── Aprecis ──────────────────────────────────────────────────────────── */
 	.hero {
@@ -613,7 +919,8 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.ph:hover .ph-name { color: var(--ivory); }
 
 	@media (prefers-reduced-motion: reduce) {
-		.sheet, .p-plush, .spark { animation: none; }
+		.sheet, .spark { animation: none; }
+		.profile.js .p-face, .profile.js .p-hi, .profile.js h1 .ch, .profile.js .bubble, .profile.js .chip { animation: none; }
 		.icon img, .p-face, .chip, .badge { transition: none; }
 	}
 </style>
