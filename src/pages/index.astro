@@ -83,7 +83,12 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 
 			<div class="p-foot">
 				<div class="beats" role="tablist" aria-label="Intro lines"></div>
-				<p class="contact"><span>contact me:</span> <a href="mailto:hi@justinpoh.dev">hi@justinpoh.dev</a></p>
+				<a class="contact" href="mailto:hi@justinpoh.dev" aria-label="Email me at hi@justinpoh.dev">
+					<span class="mail" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><rect class="env" x="3" y="6" width="18" height="13" rx="3" /><path class="flap" d="M4 8l8 6 8-6" /></svg>
+					</span>
+					<span class="addr" data-done="copied!">hi@justinpoh.dev</span>
+				</a>
 			</div>
 				</div>
 
@@ -368,6 +373,24 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 			requestAnimationFrame(frame);
 		};
 		requestAnimationFrame(frame);
+	}
+</script>
+
+<script>
+	// Contact sticker: the mailto link still opens mail; the address is also copied, and the
+	// address briefly says so, for people with no mail app set up.
+	const contact = document.querySelector<HTMLAnchorElement>('.contact');
+	if (contact) {
+		let timer = 0;
+		contact.addEventListener('click', () => {
+			navigator.clipboard?.writeText('hi@justinpoh.dev').then(() => {
+				contact.classList.add('copied');
+				clearTimeout(timer);
+				timer = window.setTimeout(() => {
+					contact.classList.remove('copied');
+				}, 1800);
+			}, () => {});
+		});
 	}
 </script>
 
@@ -765,28 +788,43 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.beats :global(button[aria-selected='true']) { width: 7cqi; min-width: 22px; background: var(--denim); }
 	.beats :global(button:focus-visible) { outline: 2px solid var(--roots); outline-offset: 2px; }
 
+	/* Contact: a small white sticker like the bubble. Click opens mail and copies the address. */
 	.contact {
-		margin: 0;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 0.4em 0.5em;
-		font-size: clamp(11px, 3.2cqi, 14px);
-		color: var(--roots);
-	}
-	.contact span { font-family: var(--cute); font-weight: 600; opacity: 0.7; }
-	.contact a {
-		padding: 1.1cqi 2.6cqi;
+		position: relative;
+		justify-self: start;
+		display: inline-flex;
+		align-items: center;
+		gap: 1.8cqi;
+		padding: 1.2cqi 3.2cqi 1.2cqi 1.2cqi;
 		border-radius: 999px;
-		background: var(--hair);
+		background: #fff;
 		color: var(--roots);
-		font-weight: 600;
 		text-decoration: none;
-		box-shadow: 0 0.8cqi 0 rgba(61, 47, 45, 0.16);
+		font-family: var(--cute);
+		font-weight: 600;
+		font-size: clamp(10px, 3.1cqi, 14px);
+		box-shadow: 0 1cqi 0 rgba(47, 74, 109, 0.22);
 		transition: translate 250ms cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 250ms;
 	}
-	.contact a:hover, .contact a:focus-visible { translate: 0 -0.8cqi; box-shadow: 0 1.6cqi 0 rgba(61, 47, 45, 0.16); }
-	.contact a:active { translate: 0 0.4cqi; box-shadow: 0 0.2cqi 0 rgba(61, 47, 45, 0.16); }
+	.contact:hover, .contact:focus-visible { translate: 0 -0.8cqi; box-shadow: 0 1.8cqi 0 rgba(47, 74, 109, 0.22); }
+	.contact:active { translate: 0 0.4cqi; box-shadow: 0 0.3cqi 0 rgba(47, 74, 109, 0.22); }
+	.contact:focus-visible { outline: 2px solid var(--denim); outline-offset: 3px; }
+	.mail {
+		display: grid;
+		place-items: center;
+		width: 2.1em;
+		height: 2.1em;
+		border-radius: 50%;
+		background: var(--denim);
+	}
+	.mail svg { width: 62%; height: 62%; overflow: visible; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+	.contact:hover .mail { animation: wiggle 600ms ease-in-out; }
+	@keyframes wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -14deg; } 50% { rotate: 10deg; } 75% { rotate: -5deg; } }
+
+	.addr { position: relative; white-space: nowrap; }
+	.addr::after { content: attr(data-done); position: absolute; inset: 0; display: grid; place-items: center; color: var(--brow); opacity: 0; scale: 0.6; transition: opacity 200ms, scale 350ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+	.contact.copied .addr { color: transparent; }
+	.contact.copied .addr::after { opacity: 1; scale: 1; }
 
 	/* ── Entrance: the card assembles itself once, on load ── */
 	.profile.js .p-face { animation: popIn 700ms cubic-bezier(0.3, 1.6, 0.5, 1) 80ms both; }
@@ -961,6 +999,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	@media (prefers-reduced-motion: reduce) {
 		.sheet, .spark, .next, .beat a::after { animation: none; }
 		.profile.js .p-face, .profile.js .p-hi, .profile.js h1 .ch, .profile.js .bubble, .profile.js .contact { animation: none; }
-		.icon img, .p-face, .contact a, .badge { transition: none; }
+		.icon img, .p-face, .contact, .addr::after, .badge { transition: none; }
+		.contact:hover .mail { animation: none; }
 	}
 </style>
