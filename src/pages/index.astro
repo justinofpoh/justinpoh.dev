@@ -111,7 +111,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 			</div>
 
 			<header class="hero-head">
-				<h2><a href={aprecis.appStore} target="_blank" rel="noreferrer">Aprecis</a></h2>
+				<h2><a class="app-name" href={aprecis.appStore} target="_blank" rel="noreferrer">Aprecis</a></h2>
 				<p class="tagline">AI papers, <em>read beautifully.</em></p>
 			</header>
 
@@ -583,28 +583,30 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		font-weight: var(--dw);
 	}
 
-	/* ── Profile: in the chibi's own colours ─────────────────────────────────
-	   Sampled from the favicon plush: skin, platinum hair, dark roots, blush, brows, tank top. */
+	/* ── Profile: cosy denim and latte ───────────────────────────────────────
+	   Sand and cream from the chibi's platinum hair, cocoa from its dark roots, and soft denim
+	   from the navy suit in the photo. Cute in shape, calm in colour. */
 	.profile {
-		--skin: #f5cbad;
-		--skin-soft: #fbe3d2;
+		--sand: #e8dcc8;
+		--cream: #f1e8da;
 		--hair: #e5ccae;
 		--hair-soft: #f3e6d4;
 		--roots: #3d2f2d;
-		--blush: #e39986;
+		--denim: #2f4a6d;
+		--denim-soft: #6f8fb3;
+		--denim-mist: #d9e3ee;
 		--brow: #a27061;
-		--ear: #c28162;
-		--tank: #f7f3f6;
+		--tank: #f8f6f1;
 		--cute: 'Fredoka', 'Jost', system-ui, sans-serif;
 
 		perspective: 900px;
 		color: var(--roots);
 		font-family: var(--cute);
 		background:
-			radial-gradient(circle at 14% 18%, rgba(227, 153, 134, 0.28), transparent 30%),
+			radial-gradient(circle at 14% 18%, rgba(111, 143, 179, 0.2), transparent 32%),
 			radial-gradient(circle at 92% 96%, rgba(229, 204, 174, 0.75), transparent 40%),
-			radial-gradient(rgba(194, 129, 98, 0.16) 1.4px, transparent 1.6px) 0 0 / 18px 18px,
-			linear-gradient(165deg, var(--tank) 0%, var(--skin-soft) 60%, var(--skin) 130%);
+			radial-gradient(rgba(47, 74, 109, 0.11) 1.4px, transparent 1.6px) 0 0 / 18px 18px,
+			linear-gradient(165deg, var(--tank) 0%, var(--cream) 60%, var(--sand) 130%);
 	}
 
 	/* The inner card tilts toward the pointer in 3D, and its layers slide against each other (parallax).
@@ -636,15 +638,15 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		padding: 0.9cqi 2.8cqi;
 		border-radius: 999px;
 		background: #fff;
-		color: var(--ear);
+		color: var(--denim);
 		font-weight: 600;
 		font-size: clamp(10px, 3cqi, 14px);
-		box-shadow: 0 0.6cqi 0 rgba(194, 129, 98, 0.22);
+		box-shadow: 0 0.6cqi 0 rgba(47, 74, 109, 0.22);
 	}
 	.p-hi::after { content: ''; position: absolute; left: 3.5cqi; bottom: -1.4cqi; border: 1.5cqi solid transparent; border-top-color: #fff; border-bottom: 0; }
 	.profile h1 { margin: 0; font-family: var(--cute); font-weight: 600; font-size: clamp(22px, 8.6cqi, 42px); line-height: 0.92; letter-spacing: -0.01em; }
 	.profile h1 .first, .profile h1 .last { display: block; }
-	.profile h1 .last { color: var(--ear); }
+	.profile h1 .last { color: var(--denim); }
 	.profile h1 .ch { display: inline-block; }
 
 	/* Right half: the photo as a tall rounded sticker. */
@@ -656,7 +658,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		object-fit: cover;
 		object-position: 50% 10%;
 		border-radius: 6cqi;
-		box-shadow: 0 0 0 1.2cqi #fff, 0 2cqi 0 1.2cqi rgba(194, 129, 98, 0.25);
+		box-shadow: 0 0 0 1.2cqi #fff, 0 2cqi 0 1.2cqi rgba(47, 74, 109, 0.25);
 		transition: scale 500ms cubic-bezier(0.3, 1.6, 0.5, 1);
 	}
 	.profile:hover .p-face { scale: 1.02; }
@@ -672,9 +674,9 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	}
 	.profile.tilting .p-shine { opacity: 1; }
 
-	.spark { position: absolute; z-index: 3; translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 10px); transition: translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1); color: var(--blush); font-size: 4.5cqi; animation: twinkle 2.6s ease-in-out infinite; pointer-events: none; }
+	.spark { position: absolute; z-index: 3; translate: calc(var(--px, 0) * 12px) calc(var(--py, 0) * 10px); transition: translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1); color: var(--denim-soft); font-size: 4.5cqi; animation: twinkle 2.6s ease-in-out infinite; pointer-events: none; }
 	.k1 { right: 5cqi; top: 5cqi; color: #fff; }
-	.k2 { right: 40cqi; top: 9cqi; font-size: 3.4cqi; color: var(--ear); animation-delay: -0.8s; }
+	.k2 { right: 40cqi; top: 9cqi; font-size: 3.4cqi; color: var(--denim); animation-delay: -0.8s; }
 	.k3 { right: 7cqi; bottom: 18cqi; color: #fff; animation-delay: -1.6s; }
 	.k4 { right: 47cqi; bottom: 26cqi; font-size: 2.8cqi; color: var(--brow); animation-delay: -2.1s; }
 	@keyframes twinkle { 0%, 100% { scale: 1; opacity: 1; } 50% { scale: 0.55; opacity: 0.4; } }
@@ -696,7 +698,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		padding: 3cqi 3.6cqi;
 		border-radius: 4.5cqi;
 		background: #fff;
-		box-shadow: 0 1.2cqi 0 rgba(194, 129, 98, 0.22), 0 3cqi 6cqi -3cqi rgba(61, 47, 45, 0.25);
+		box-shadow: 0 1.2cqi 0 rgba(47, 74, 109, 0.22), 0 3cqi 6cqi -3cqi rgba(61, 47, 45, 0.25);
 		transform-origin: 100% 70%;
 	}
 	/* Tail pointing up at the photo. */
@@ -717,7 +719,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		font-size: clamp(14px, 5cqi, 22px);
 		font-weight: 600;
 		line-height: 1;
-		color: var(--ear);
+		color: var(--denim);
 		animation: nudge 1.1s ease-in-out infinite;
 	}
 	@keyframes nudge { 0%, 100% { translate: 0 0; } 50% { translate: 0.8cqi 0; } }
@@ -730,12 +732,12 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		text-decoration: none;
 		padding: 0 0.12em;
 		border-radius: 0.3em;
-		background: linear-gradient(transparent 50%, rgba(229, 204, 174, 0.95) 50%);
+		background: linear-gradient(transparent 50%, var(--denim-mist) 50%);
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
 		transition: background 200ms;
 	}
-	.beat a:hover, .story-all a:hover { background: linear-gradient(var(--hair), var(--hair)); }
+	.beat a:hover, .story-all a:hover { background: linear-gradient(var(--denim-mist), var(--denim-mist)); }
 
 	/* Each word pops in: up, un-blurred, with a springy overshoot. */
 	.beat :global(.w) {
@@ -762,10 +764,10 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		min-width: 8px;
 		min-height: 8px;
 		border-radius: 999px;
-		background: rgba(194, 129, 98, 0.3);
+		background: rgba(47, 74, 109, 0.22);
 		transition: width 400ms cubic-bezier(0.3, 1.6, 0.5, 1), background 300ms;
 	}
-	.beats :global(button[aria-selected='true']) { width: 7cqi; min-width: 22px; background: var(--ear); }
+	.beats :global(button[aria-selected='true']) { width: 7cqi; min-width: 22px; background: var(--denim); }
 	.beats :global(button:focus-visible) { outline: 2px solid var(--roots); outline-offset: 2px; }
 
 	.p-chips { display: flex; flex-wrap: wrap; gap: 1.6cqi; }
@@ -783,7 +785,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.chip:active { translate: 0 0.4cqi; box-shadow: 0 0.2cqi 0 rgba(61, 47, 45, 0.16); }
 	.c1 { background: var(--hair); }
 	.c2 { background: #fff; }
-	.c3 { background: var(--skin); }
+	.c3 { background: var(--denim-mist); }
 	.c4 { background: var(--roots); color: var(--hair-soft); }
 
 	/* ── Entrance: the card assembles itself once, on load ── */
@@ -924,8 +926,8 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.socials a:hover { color: var(--jade); }
 
 	/* ── Outbound links: a tiny raised arrow, faded until hovered ─────────── */
-	a[target='_blank']:not(.badge):not(.ph)::after,
-	.ph[target='_blank'] .ph-name::after {
+	/* App names (the Aprecis title, the app tiles) go without: the arrow is for links in text. */
+	a[target='_blank']:not(.badge):not(.ph):not(.app-name)::after {
 		content: '↗';
 		display: inline-block;
 		margin-left: 0.12em;
@@ -936,10 +938,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		opacity: 0.5;
 		transition: opacity 200ms ease, translate 300ms cubic-bezier(0.3, 1.6, 0.5, 1);
 	}
-	a[target='_blank']:not(.badge):not(.ph):hover::after,
-	.ph[target='_blank']:hover .ph-name::after { opacity: 0.95; translate: 0.08em -0.1em; }
-	/* On big headings the arrow would grow with the type; keep it tiny there. */
-	.hero h2 a::after { font-size: 0.26em; vertical-align: 1.9em; }
+	a[target='_blank']:not(.badge):not(.ph):not(.app-name):hover::after { opacity: 0.95; translate: 0.08em -0.1em; }
 	/* In the bubble, the arrow waits for its link's words to arrive. */
 	.beat a[target='_blank']::after { animation: arrowIn 400ms ease 380ms both; }
 	@keyframes arrowIn { from { opacity: 0; } to { opacity: 0.5; } }
