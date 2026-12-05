@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import { noteHref, pickFeaturedNote } from '../lib/notes';
-import { getOverviewMetric } from '../lib/revenuecat';
+import { getOverviewMetrics } from '../lib/revenuecat';
 
 // The homepage is a wall of equal square tiles, edge to edge. Two are finished pieces: the profile
 // card (first) and Aprecis. Everything else is a placeholder until it gets its own artwork.
@@ -11,7 +11,7 @@ import { getOverviewMetric } from '../lib/revenuecat';
 const notes = (await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const latest = pickFeaturedNote(notes) ?? notes[0];
 
-// Active users come from RevenueCat at build time; without the env keys the figure is left out.
+// Revenue and active customers come from RevenueCat at build time; without the env keys the strip is left out.
 const aprecis = {
 	appStore: 'https://apps.apple.com/us/app/aprecis-read-ai-papers/id6766909567',
 	googlePlay: 'https://play.google.com/store/apps/details?id=app.aprecis',
@@ -19,8 +19,19 @@ const aprecis = {
 	instagram: 'https://www.instagram.com/aprecis.app/',
 	tiktok: 'https://www.tiktok.com/@aprecis.app',
 };
-const activeUsers = await getOverviewMetric('active_users');
-const fmt = new Intl.NumberFormat('en-US');
+// Live from RevenueCat at build time. Without a key the strip is left out of real builds; local dev
+// shows clearly marked sample numbers so the layout can be worked on.
+const live = await getOverviewMetrics(['revenue', 'active_users']);
+const sample = !live && import.meta.env.DEV;
+const rc = live
+	? { revenue: live.revenue.value, customers: live.active_users.value, updated: live.revenue.lastUpdated ?? new Date() }
+	: sample
+		? { revenue: 1234, customers: 567, updated: new Date() }
+		: null;
+const fmtNum = new Intl.NumberFormat('en-US');
+const fmtUsd = (n: number) =>
+	new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: n >= 10000 ? 1 : 0, notation: n >= 10000 ? 'compact' : 'standard' }).format(n);
+const fmtDate = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(d);
 
 // Ten placeholders make twelve tiles in all, which closes the wall evenly at 2, 3 and 4 across.
 type Placeholder = { name: string; href: string };
@@ -146,16 +157,23 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 
 			<footer class="hero-foot">
 				{
-					activeUsers && (
-						<div class="figure">
-							<strong>{fmt.format(activeUsers.value)}</strong>
-							<span class="figure-cap">
-								<span>active readers · 28 days</span>
-								<span class="seal">
-									<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l1.9 1.6 2.5-.2.7 2.4 2.2 1.2-.7 2.4.9 2.3-2 1.5-.3 2.5-2.5.3L8 16l-1.9-1.6-2.5.2-.7-2.4L.7 11l.7-2.4L.5 6.3l2-1.5.3-2.5 2.5-.3z" /><path class="tick" d="M4.8 8.2l2.1 2.1 4.3-4.5" /></svg>
-									verified by RevenueCat
-								</span>
-							</span>
+					rc && (
+						<div class:list={['rc', { sample }]}>
+							<dl class="rc-stats">
+								<div class="rc-stat">
+									<dt>revenue · 28 days</dt>
+									<dd>{fmtUsd(rc.revenue)}</dd>
+								</div>
+								<div class="rc-stat">
+									<dt>active customers</dt>
+									<dd>{fmtNum.format(rc.customers)}</dd>
+								</div>
+							</dl>
+							<p class="rc-seal">
+								<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l1.9 1.6 2.5-.2.7 2.4 2.2 1.2-.7 2.4.9 2.3-2 1.5-.3 2.5-2.5.3L8 16l-1.9-1.6-2.5.2-.7-2.4L.7 11l.7-2.4L.5 6.3l2-1.5.3-2.5 2.5-.3z" /><path class="tick" d="M4.8 8.2l2.1 2.1 4.3-4.5" /></svg>
+								{sample ? <span>Sample numbers · dev only</span> : <span>Verified by RevenueCat</span>}
+								<span class="rc-live"><i aria-hidden="true" />{fmtDate(rc.updated)}</span>
+							</p>
 						</div>
 					)
 				}
@@ -601,7 +619,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	a:focus-visible { outline: 2px solid var(--jade); outline-offset: -4px; }
 
 	/* Display type: one family, weight and tracking per font pairing. */
-	.profile h1, .hero h2, .figure strong, .ph-name, .tagline {
+	.profile h1, .hero h2, .ph-name, .tagline {
 		font-family: var(--serif);
 		font-weight: var(--dw);
 	}
@@ -883,7 +901,14 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.tagline em { color: var(--jade); }
 
 	/* Papers fanned behind the icon. */
-	.stage { position: relative; flex: 1; min-height: 0; }
+	.stage { position: relative; flex: 1; min-height: 0; container: stage / size; }
+	/* The RevenueCat strip leaves less room on small tiles: the icon scales to the stage height and the
+	   papers step aside when it gets too short to hold them. */
+	@container stage (max-height: 150px) {
+		.stage > * { top: 50%; }
+		.stage .sheet { display: none; }
+		.stage .icon { transform: translate(-50%, -50%); }
+	}
 	.stage > * { position: absolute; left: 60%; top: 52%; }
 	.sheet {
 		width: 22cqi;
@@ -929,7 +954,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.icon { transform: translate(-50%, -40%); z-index: 2; line-height: 0; }
 	.icon img {
 		display: block;
-		width: 20cqi;
+		width: min(23cqi, 78cqb);
 		height: auto;
 		filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgba(134, 203, 185, 0.28));
 		transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -937,13 +962,42 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.hero:hover .icon img { transform: translateY(-4px) scale(1.04); }
 
 	.hero-foot { position: relative; z-index: 3; display: grid; gap: 3cqi; justify-items: start; }
-	.figure { display: flex; align-items: flex-end; gap: 3cqi; }
-	.figure strong { font-size: clamp(30px, 11cqi, 52px); line-height: 0.8; letter-spacing: -0.03em; color: var(--ivory); }
-	.figure-cap { display: grid; gap: 4px; font-family: var(--mono); font-size: clamp(8.5px, 2.3cqi, 10px); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jade-dim); }
-	.seal { display: inline-flex; align-items: center; gap: 6px; color: var(--brass); }
-	.seal svg { width: 13px; height: 13px; }
-	.seal path { fill: var(--brass); }
-	.seal path.tick { fill: none; stroke: var(--teal-900); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	/* RevenueCat numbers: a small certificate above the download buttons. */
+	.rc {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 2.8cqi 3.4cqi 2.4cqi;
+		border-radius: 3.6cqi;
+		background: linear-gradient(160deg, rgba(241, 235, 221, 0.09), rgba(241, 235, 221, 0.03));
+		box-shadow: inset 0 0 0 1px rgba(201, 169, 106, 0.32), 0 10px 24px -14px rgba(0, 0, 0, 0.8);
+		backdrop-filter: blur(6px);
+	}
+	.rc-stats { display: grid; grid-template-columns: 1fr 1fr; margin: 0; }
+	.rc-stat { display: grid; gap: 1cqi; min-width: 0; }
+	.rc-stat + .rc-stat { padding-left: 3.4cqi; box-shadow: inset 1px 0 0 rgba(241, 235, 221, 0.12); }
+	.rc dt { order: 2; font-family: var(--mono); font-size: clamp(8px, 2.2cqi, 10px); letter-spacing: 0.1em; text-transform: uppercase; color: var(--jade-dim); white-space: nowrap; }
+	.rc dd { order: 1; margin: 0; font-family: var(--sans); font-weight: 600; font-size: clamp(17px, 5.8cqi, 28px); line-height: 1; letter-spacing: -0.01em; color: var(--ivory); font-variant-numeric: tabular-nums; }
+	.rc-seal {
+		display: flex;
+		align-items: center;
+		gap: 1.6cqi;
+		margin: 2.4cqi 0 0;
+		padding-top: 2cqi;
+		border-top: 1px dashed rgba(201, 169, 106, 0.35);
+		font-family: var(--mono);
+		font-size: clamp(8px, 2.2cqi, 10px);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--brass);
+	}
+	.rc-seal svg { width: 1.5em; height: 1.5em; flex: none; }
+	.rc-seal path { fill: var(--brass); }
+	.rc-seal path.tick { fill: none; stroke: var(--teal-900); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	.rc-live { display: inline-flex; align-items: center; gap: 1cqi; margin-left: auto; color: var(--jade-dim); white-space: nowrap; }
+	.rc-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--jade); box-shadow: 0 0 0 0 rgba(134, 203, 185, 0.6); animation: livePulse 2s ease-out infinite; }
+	@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(134, 203, 185, 0.6); } 70%, 100% { box-shadow: 0 0 0 6px rgba(134, 203, 185, 0); } }
+	.rc.sample { box-shadow: inset 0 0 0 1px rgba(255, 120, 120, 0.5); }
+	.rc.sample .rc-seal { color: #ff9b9b; }
 
 	.badges { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqi; width: 100%; }
 	.badge {
@@ -1026,7 +1080,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.ph:hover .ph-name { color: var(--ivory); }
 
 	@media (prefers-reduced-motion: reduce) {
-		.sheet, .spark, .next, .beat a::after { animation: none; }
+		.sheet, .spark, .next, .beat a::after, .rc-live i { animation: none; }
 		.profile.js .p-face, .profile.js .p-hi, .profile.js h1 .ch, .profile.js .bubble, .profile.js .contact { animation: none; }
 		.icon img, .p-face, .say, .addr, .addr::after, .badge { transition: none; }
 	}
