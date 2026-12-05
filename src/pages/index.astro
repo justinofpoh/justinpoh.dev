@@ -152,47 +152,37 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		}
 	</main>
 
-	<!-- The chibi from the favicon follows the pointer around. A small dot marks the exact point;
-	     the chibi chases it on a spring. Only on mouse/trackpad devices, see the script below. -->
+	<!-- The chibi from the favicon is the cursor: it hangs from the pointer by the top of its head.
+	     Only on mouse/trackpad devices, see the script below. -->
 	<div class="chibi" aria-hidden="true">
 		<div class="chibi-body"><img src="/images/chibi-buddy.png" alt="" width="160" height="152" /></div>
 	</div>
-	<div class="pointer-dot" aria-hidden="true"></div>
 </Layout>
 
 <script>
-	// The favicon chibi follows the pointer. Everything here is written to stay on the compositor:
-	// one rAF loop, transforms only, no per-frame filters or blend modes, and no DOM reads per frame.
+	// The favicon chibi is the cursor. It is pinned to the pointer by the top of its head (that is the
+	// click point) and the physics only decide how it hangs: it swings like a pendulum when you move,
+	// stretches with speed, sways a little when idle and wobbles when you click.
+	// Per frame it only writes transforms: no layout reads, filters or blend modes.
 	const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const chibi = document.querySelector<HTMLElement>('.chibi');
 	const body = document.querySelector<HTMLElement>('.chibi-body');
-	const dot = document.querySelector<HTMLElement>('.pointer-dot');
 
-	if (fine && chibi && body && dot) {
+	if (fine && chibi && body) {
 		document.documentElement.classList.add('chibi-on');
 
-		// Rests a little below and to the right of the pointer, so it never covers what you click.
-		const OFFSET_X = 24;
-		const OFFSET_Y = 10;
+		const LEAN_PER_PX_S = 0.00045; // radians of lean per px/s of horizontal pointer speed
+		const LEAN_MAX = 0.5; // ≈ 29°
+		const KA = 90; // swing stiffness
+		const CA = 2 * Math.sqrt(KA) * 0.3; // light damping: it rocks a few times before settling
+		const STEP = 1 / 240; // fixed physics step, independent of frame rate
 
-		// Position: a slightly under-damped spring (damping ratio 0.72), so it lags, overshoots a touch and settles.
-		const K = 140;
-		const C = 2 * Math.sqrt(K) * 0.72;
-		// Swing: the body leans against its own velocity, and that lean is itself a spring, so it rocks
-		// back past upright and settles instead of snapping. Driving it from velocity (not raw
-		// acceleration) keeps uneven pointer events from making it jitter.
-		const LEAN_PER_PX_S = 0.00042; // radians of lean per px/s of horizontal speed
-		const LEAN_MAX = 0.45; // ≈ 26°
-		const KA = 95;
-		const CA = 2 * Math.sqrt(KA) * 0.38; // bouncier than the position spring
-		const STEP = 1 / 240; // fixed physics step, independent of the display's frame rate
-
-		let mx = innerWidth / 2;
-		let my = innerHeight / 2;
-		let px = mx + OFFSET_X;
-		let py = my + OFFSET_Y;
-		let vx = 0;
+		let mx = -100;
+		let my = -100;
+		let lx = mx;
+		let ly = my;
+		let vx = 0; // smoothed pointer velocity
 		let vy = 0;
 		let ang = 0;
 		let angV = 0;
@@ -213,11 +203,10 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 				hoverEl = e.target instanceof Element ? e.target : null;
 				if (!shown) {
 					shown = true;
-					px = mx + OFFSET_X;
-					py = my + OFFSET_Y;
+					lx = mx;
+					ly = my;
 					vx = vy = ang = angV = 0;
 					chibi.classList.add('show');
-					dot.classList.add('show');
 				}
 			},
 			{ passive: true },
@@ -225,16 +214,15 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		document.addEventListener('pointerleave', () => {
 			shown = false;
 			chibi.classList.remove('show');
-			dot.classList.remove('show');
 		});
 
-		// Click: a squish, a kick upward, and a little burst of hearts.
+		// Click: a squish, a kick to the swing, and a little burst of hearts.
 		addEventListener('pointerdown', (e) => {
 			body.classList.remove('boop');
 			void body.offsetWidth;
 			body.classList.add('boop');
 			if (still) return;
-			vy -= 260;
+			angV += ang >= 0 ? -3.2 : 3.2;
 			const glyphs = ['♥', '✦', '♥', '✧', '♥'];
 			for (let i = 0; i < 5; i++) {
 				const h = document.createElement('span');
@@ -251,49 +239,32 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 			}
 		});
 
-		const step = (t: number, dt: number) => {
-			let tx = mx + OFFSET_X;
-			let ty = my + OFFSET_Y;
-			// Left alone, it drifts in a lazy figure-eight around the pointer.
-			const idle = (t - lastMove - 1500) / 1800;
-			if (idle > 0) {
-				const r = Math.min(1, idle);
-				const e = r * r * (3 - 2 * r);
-				tx += Math.sin(t / 1100) * 30 * e;
-				ty += Math.sin(t / 550) * 12 * e;
-			}
-			// Semi-implicit Euler: update velocity first, then position. Stable at this step size.
-			vx += (K * (tx - px) - C * vx) * dt;
-			vy += (K * (ty - py) - C * vy) * dt;
-			px += vx * dt;
-			py += vy * dt;
-
-			const leanTarget = LEAN_MAX * Math.tanh((vx * LEAN_PER_PX_S) / LEAN_MAX);
-			angV += (KA * (leanTarget - ang) - CA * angV) * dt;
-			ang += angV * dt;
-
-			const speed = Math.hypot(vx, vy);
-			stretch += (Math.min(0.16, speed / 6500) - stretch) * Math.min(1, dt * 18);
-		};
-
 		const frame = (t: number) => {
-			if (!prev) prev = t;
-			acc += Math.min(0.1, (t - prev) / 1000);
+			const dt = prev ? Math.min(0.1, (t - prev) / 1000) : 1 / 60;
 			prev = t;
-			if (still) {
-				px = mx + OFFSET_X;
-				py = my + OFFSET_Y;
-				acc = 0;
-			} else {
+
+			if (!still && dt > 0) {
+				// Pointer velocity from this frame's movement, smoothed so uneven mouse events don't jitter.
+				const k = Math.min(1, dt * 22);
+				vx += ((mx - lx) / dt - vx) * k;
+				vy += ((my - ly) / dt - vy) * k;
+
+				// The body trails behind the way you move; idle, it sways gently on its own.
+				const idle = Math.max(0, Math.min(1, (t - lastMove - 1200) / 1500));
+				const leanTarget = LEAN_MAX * Math.tanh((vx * LEAN_PER_PX_S) / LEAN_MAX) + Math.sin(t / 700) * 0.08 * idle;
+
+				acc += dt;
 				while (acc >= STEP) {
-					step(t, STEP);
+					angV += (KA * (leanTarget - ang) - CA * angV) * STEP;
+					ang += angV * STEP;
 					acc -= STEP;
 				}
+				stretch += (Math.min(0.14, Math.hypot(vx, vy) / 7000) - stretch) * k;
 			}
+			lx = mx;
+			ly = my;
 
-			dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
-			chibi.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${ang}rad)`;
-			// Stretch along the direction of travel, squash across it. Upright when nearly still.
+			chibi.style.transform = `translate3d(${mx}px, ${my}px, 0) rotate(${ang}rad)`;
 			const dir = stretch > 0.004 ? Math.atan2(vy, vx) : 0;
 			body.style.transform = `rotate(${dir}rad) scale(${1 + stretch}, ${1 - stretch * 0.6}) rotate(${-dir}rad)`;
 
@@ -301,7 +272,6 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 			if (overLink !== excited) {
 				excited = overLink;
 				chibi.classList.toggle('excited', excited);
-				dot.classList.toggle('on-link', excited);
 			}
 			requestAnimationFrame(frame);
 		};
@@ -345,15 +315,15 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 
 	/* ── The chibi that follows the pointer ───────────────────────────────── */
 	:global(html.chibi-on), :global(html.chibi-on *) { cursor: none !important; }
-	.chibi, .pointer-dot { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 250ms ease; }
-	.chibi.show, .pointer-dot.show { opacity: 1; }
+	.chibi { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 250ms ease; }
+	.chibi.show { opacity: 1; }
 	.chibi { width: 0; height: 0; will-change: transform; contain: layout style; }
 	.chibi-body {
 		position: absolute;
-		width: 54px;
-		left: -27px;
-		top: -6px; /* the pivot sits at the top of its head */
-		transform-origin: 50% 50%;
+		width: 50px;
+		left: -25px;
+		top: -3px; /* the pointer holds it by the top of its head */
+		transform-origin: 50% 0%;
 		will-change: transform;
 		transition: scale 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
 	}
@@ -363,8 +333,6 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.chibi-body:global(.boop) { animation: boop 380ms cubic-bezier(0.3, 1.6, 0.5, 1); }
 	@keyframes boop { 0% { scale: 1; } 30% { scale: 1.25 0.78; } 60% { scale: 0.9 1.18; } 100% { scale: 1; } }
 
-	.pointer-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #f1ebdd; box-shadow: 0 0 0 2px rgba(10, 21, 19, 0.55); will-change: transform; transition: opacity 250ms ease, scale 200ms ease; }
-	.pointer-dot.on-link { scale: 1.8; }
 
 	:global(.heart) {
 		position: fixed;
