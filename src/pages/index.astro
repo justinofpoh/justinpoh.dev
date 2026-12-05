@@ -171,8 +171,8 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 				</div>
 
 				<nav class="socials" aria-label="Aprecis on social media">
-					<a href={aprecis.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>
-					<a href={aprecis.tiktok} target="_blank" rel="noreferrer">TikTok ↗</a>
+					<a href={aprecis.instagram} target="_blank" rel="noreferrer">Instagram</a>
+					<a href={aprecis.tiktok} target="_blank" rel="noreferrer">TikTok</a>
 				</nav>
 			</footer>
 		</article>
@@ -921,6 +921,27 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.socials a { color: rgba(241, 235, 221, 0.6); text-decoration: none; transition: color 200ms; }
 	.socials a:hover { color: var(--jade); }
 
+	/* ── Outbound links: a tiny raised arrow, faded until hovered ─────────── */
+	a[target='_blank']:not(.badge):not(.ph)::after,
+	.ph[target='_blank'] .ph-name::after {
+		content: '↗';
+		display: inline-block;
+		margin-left: 0.12em;
+		font-size: 0.62em;
+		font-weight: 600;
+		line-height: 1;
+		vertical-align: 0.55em;
+		opacity: 0.5;
+		transition: opacity 200ms ease, translate 300ms cubic-bezier(0.3, 1.6, 0.5, 1);
+	}
+	a[target='_blank']:not(.badge):not(.ph):hover::after,
+	.ph[target='_blank']:hover .ph-name::after { opacity: 0.95; translate: 0.08em -0.1em; }
+	/* On big headings the arrow would grow with the type; keep it tiny there. */
+	.hero h2 a::after { font-size: 0.26em; vertical-align: 1.9em; }
+	/* In the bubble, the arrow waits for its link's words to arrive. */
+	.beat a[target='_blank']::after { animation: arrowIn 400ms ease 380ms both; }
+	@keyframes arrowIn { from { opacity: 0; } to { opacity: 0.5; } }
+
 	/* ── Placeholders ─────────────────────────────────────────────────────── */
 	.ph {
 		display: flex;
@@ -938,7 +959,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.ph:hover .ph-name { color: var(--ivory); }
 
 	@media (prefers-reduced-motion: reduce) {
-		.sheet, .spark, .next { animation: none; }
+		.sheet, .spark, .next, .beat a::after { animation: none; }
 		.profile.js .p-face, .profile.js .p-hi, .profile.js h1 .ch, .profile.js .bubble, .profile.js .chip { animation: none; }
 		.icon img, .p-face, .chip, .badge { transition: none; }
 	}
