@@ -178,13 +178,11 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 				}
 
 				<div class="badges">
-					<a class="badge" href={aprecis.appStore} target="_blank" rel="noreferrer" aria-label="Download Aprecis on the App Store">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
-						<span><small>Download on the</small>App Store</span>
+					<a class="badge" href={aprecis.appStore} target="_blank" rel="noreferrer">
+						<img src="/images/badges/app-store.svg" alt="Download Aprecis on the App Store" width="120" height="40" />
 					</a>
-					<a class="badge" href={aprecis.googlePlay} target="_blank" rel="noreferrer" aria-label="Get Aprecis on Google Play">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" /></svg>
-						<span><small>Get it on</small>Google Play</span>
+					<a class="badge" href={aprecis.googlePlay} target="_blank" rel="noreferrer">
+						<img src="/images/badges/google-play.svg" alt="Get Aprecis on Google Play" width="180" height="53" />
 					</a>
 				</div>
 
@@ -624,11 +622,11 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	}
 
 	/* ── Profile: denim at night ───────────────────────────────────────
-	   A dark navy from the suit in the photo, cream text from the chibi's platinum hair, and a
+	   Near black like the suit in the photo, cream text from the chibi's platinum hair, and a
 	   light denim accent. Cute in shape, calm in colour. */
 	.profile {
-		--sand: #0f1622;
-		--cream: #151e2c;
+		--sand: #07080b;
+		--cream: #0c0e12;
 		--hair: #e5ccae;
 		--hair-soft: #f3e6d4;
 		--roots: #efe6d8;
@@ -636,15 +634,15 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		--denim-soft: #6f8fb3;
 		--denim-mist: rgba(143, 179, 220, 0.24);
 		--brow: #d29a86;
-		--tank: #1b2637;
-		--surface: #202c3f;
+		--tank: #121419;
+		--surface: #1b1e25;
 		--cute: 'Fredoka', 'Jost', system-ui, sans-serif;
 
 		perspective: 900px;
 		color: var(--roots);
 		font-family: var(--cute);
 		background:
-			radial-gradient(circle at 14% 18%, rgba(111, 143, 179, 0.22), transparent 32%),
+			radial-gradient(circle at 14% 18%, rgba(111, 143, 179, 0.1), transparent 32%),
 			radial-gradient(circle at 92% 96%, rgba(229, 204, 174, 0.12), transparent 45%),
 			radial-gradient(rgba(239, 230, 216, 0.07) 1.4px, transparent 1.6px) 0 0 / 18px 18px,
 			linear-gradient(165deg, var(--tank) 0%, var(--cream) 60%, var(--sand) 130%);
@@ -985,31 +983,11 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.rc.sample { box-shadow: inset 0 0 0 1px rgba(255, 120, 120, 0.5); }
 	.rc.sample .rc-seal { color: #ff9b9b; }
 
-	.badges { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqi; width: 100%; }
-	.badge {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 2.2cqi;
-		min-height: clamp(46px, 15cqi, 66px);
-		padding: 2.4cqi 2.6cqi;
-		box-sizing: border-box;
-		border-radius: 3.6cqi;
-		color: var(--ivory);
-		text-decoration: none;
-		background: rgba(5, 14, 13, 0.78);
-		box-shadow: inset 0 0 0 1px rgba(241, 235, 221, 0.14), 0 10px 22px -10px rgba(0, 0, 0, 0.75);
-		font-family: var(--sans);
-		font-weight: 600;
-		font-size: clamp(14px, 5cqi, 22px);
-		line-height: 1.05;
-		letter-spacing: -0.015em;
-		transition: background 200ms ease, transform 200ms ease;
-	}
-	.badge svg { width: 1.45em; height: 1.45em; flex: none; }
-	.badge span { display: grid; white-space: nowrap; }
-	.badge small { font-size: 0.55em; font-weight: 500; opacity: 0.75; }
-	.badge:hover, .badge:focus-visible { background: rgba(5, 14, 13, 0.95); transform: translateY(-2px); }
+	/* Official store badges, shown at the same height. */
+	.badges { display: flex; align-items: center; gap: 2.4cqi; }
+	.badge { display: block; line-height: 0; border-radius: 8px; transition: transform 200ms ease, filter 200ms ease; }
+	.badge img { display: block; height: clamp(36px, 13cqi, 58px); width: auto; }
+	.badge:hover, .badge:focus-visible { transform: translateY(-2px); filter: brightness(1.15); }
 
 	.socials { display: flex; gap: 2.4cqi; }
 	.soc {
