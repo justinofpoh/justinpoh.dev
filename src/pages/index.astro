@@ -4,8 +4,8 @@ import Layout from '../layouts/Layout.astro';
 import { noteHref, pickFeaturedNote } from '../lib/notes';
 import { getOverviewMetric } from '../lib/revenuecat';
 
-// The homepage is a wall of tiles, edge to edge. Two are finished pieces: Aprecis (the hero) and
-// the profile card. Everything else is a placeholder until it gets its own artwork.
+// The homepage is a wall of equal square tiles, edge to edge. Two are finished pieces: the profile
+// card (first) and Aprecis. Everything else is a placeholder until it gets its own artwork.
 // The previous homepage lives on the `classic` branch (tag site-v1-classic).
 
 const notes = (await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
@@ -21,54 +21,77 @@ const aprecis = {
 const activeUsers = await getOverviewMetric('active_users');
 const fmt = new Intl.NumberFormat('en-US');
 
+// Ten placeholders make twelve tiles in all, which closes the wall evenly at 2, 3 and 4 across.
 type Placeholder = { name: string; href: string };
 const placeholders: Placeholder[] = [
 	{ name: 'burrow', href: '/burrow' },
 	{ name: 'coralfull', href: 'https://coralfull.app' },
 	{ name: 'plantpal', href: 'https://testflight.apple.com/join/g22s4qDM' },
 	{ name: 'fitu', href: 'https://github.com/justinofpoh/FitU' },
-];
-const tail: Placeholder[] = [
 	...(latest ? [{ name: 'latest note', href: noteHref(latest) }] : []),
 	{ name: 'now', href: '/now' },
+	{ name: 'next app', href: '/work' },
+	{ name: 'more soon', href: '/work' },
+	{ name: 'experiments', href: '/work' },
+	{ name: 'say hi', href: 'mailto:aprecisapp@gmail.com' },
 ];
 const external = (href: string) => href.startsWith('http');
 const pad = (n: number) => String(n).padStart(2, '0');
+
+// Type: Cormorant Garamond for display, Jost for text, JetBrains Mono for small labels.
+const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600&family=JetBrains+Mono:wght@400;500';
 ---
 
 <Layout>
 	<Fragment slot="head">
-		<link
-			href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Familjen+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-			rel="stylesheet"
-		/>
+		<link href={`https://fonts.googleapis.com/css2?${fontCss}&display=swap`} rel="stylesheet" />
 	</Fragment>
 
 	<main class="wall">
+		<!-- ───────────── Profile (first) ───────────── -->
+		<article class="tile profile">
+			<div class="profile-body">
+				<p class="p-kicker">N°01 · the maker</p>
+				<h1>Justin<br /><em>Poh</em></h1>
+				<p class="bio">I make small, careful apps for Apple platforms.</p>
+				<p class="p-meta">Singapore · SMU<br />Apple Developer Academy</p>
+				<nav class="p-links">
+					<span class="p-small">
+						<a href="mailto:aprecisapp@gmail.com">Email</a>
+						<a href="https://github.com/justinofpoh" target="_blank" rel="noreferrer">GitHub</a>
+						<a href="https://www.linkedin.com/in/justinofpoh/" target="_blank" rel="noreferrer">LinkedIn</a>
+						<a href="https://x.com/justinofpoh" target="_blank" rel="noreferrer">X</a>
+					</span>
+				</nav>
+			</div>
+			<figure class="portrait">
+				<img src="/images/about-photo.jpg" alt="Justin Poh" loading="eager" />
+			</figure>
+		</article>
+
 		<!-- ───────────── Aprecis ───────────── -->
 		<article class="tile hero">
 			<div class="hero-bg" aria-hidden="true">
-				<div class="ruling"></div>
 				<span class="watermark">a</span>
 				<div class="aurora"></div>
 			</div>
 
 			<header class="hero-head">
-				<p class="kicker"><span>N°01</span> featured app · iPhone, iPad, Mac &amp; Android</p>
-				<h1><a href={aprecis.appStore} target="_blank" rel="noreferrer">Aprecis</a></h1>
-				<p class="tagline">AI research papers, <em>read beautifully.</em></p>
+				<p class="kicker"><span>N°02</span> featured app</p>
+				<h2><a href={aprecis.appStore} target="_blank" rel="noreferrer">Aprecis</a></h2>
+				<p class="tagline">AI papers, <em>read beautifully.</em></p>
 			</header>
 
 			<div class="stage" aria-hidden="true">
 				<div class="sheet s1">
-					<span class="sheet-id">arXiv:2412.08821 · cs.CL</span>
+					<span class="sheet-id">arXiv:2412.08821</span>
 					<span class="bar t w90"></span><span class="bar t w60"></span>
 					<span class="bar a w45"></span>
 					<span class="abs"><span class="bar w100"></span><span class="bar w95"></span><span class="bar w80"></span></span>
 					<span class="cols"></span>
 				</div>
 				<div class="sheet s2">
-					<span class="sheet-id">arXiv:2501.01473 · cs.LG</span>
+					<span class="sheet-id">arXiv:2501.01473</span>
 					<span class="bar t w80"></span><span class="bar t w50"></span>
 					<span class="bar a w55"></span>
 					<svg class="fig" viewBox="0 0 120 54" preserveAspectRatio="none">
@@ -78,7 +101,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 					<span class="cols short"></span>
 				</div>
 				<div class="sheet s3">
-					<span class="sheet-id">arXiv:2503.11902 · cs.AI</span>
+					<span class="sheet-id">arXiv:2503.11902</span>
 					<span class="bar t w85"></span><span class="bar t w40"></span>
 					<span class="bar a w50"></span>
 					<span class="abs"><span class="bar w100"></span><span class="bar w90"></span><span class="bar w95"></span><span class="bar w60"></span></span>
@@ -95,7 +118,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 						<div class="figure">
 							<strong>{fmt.format(activeUsers.value)}</strong>
 							<span class="figure-cap">
-								<span>active readers · last 28 days</span>
+								<span>active readers · 28 days</span>
 								<span class="seal">
 									<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0l1.9 1.6 2.5-.2.7 2.4 2.2 1.2-.7 2.4.9 2.3-2 1.5-.3 2.5-2.5.3L8 16l-1.9-1.6-2.5.2-.7-2.4L.7 11l.7-2.4L.5 6.3l2-1.5.3-2.5 2.5-.3z" /><path class="tick" d="M4.8 8.2l2.1 2.1 4.3-4.5" /></svg>
 									verified by RevenueCat
@@ -107,11 +130,11 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 				<div class="badges">
 					<a class="badge" href={aprecis.appStore} target="_blank" rel="noreferrer" aria-label="Download Aprecis on the App Store">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.960.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.830-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>
 						<span><small>Download on the</small>App Store</span>
 					</a>
 					<a class="badge" href={aprecis.googlePlay} target="_blank" rel="noreferrer" aria-label="Get Aprecis on Google Play">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.540-3.230-3.210z" /></svg>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z" /></svg>
 						<span><small>Get it on</small>Google Play</span>
 					</a>
 				</div>
@@ -123,57 +146,148 @@ const pad = (n: number) => String(n).padStart(2, '0');
 			</footer>
 		</article>
 
-		<!-- ───────────── Placeholders (apps) ───────────── -->
+		<!-- ───────────── Placeholders ───────────── -->
 		{
 			placeholders.map((p, i) => (
 				<a class="tile ph" href={p.href} target={external(p.href) ? '_blank' : undefined} rel="noreferrer">
-					<span class="ph-n">{pad(i + 2)}</span>
-					<span class="ph-name">{p.name}</span>
-					<span class="ph-tag">placeholder</span>
-				</a>
-			))
-		}
-
-		<!-- ───────────── Profile ───────────── -->
-		<article class="tile profile">
-			<figure class="portrait">
-				<img src="/images/about-photo.jpg" alt="Justin Poh" loading="lazy" />
-				<figcaption>Singapore</figcaption>
-			</figure>
-			<div class="profile-body">
-				<p class="p-kicker">the maker</p>
-				<h2>Justin <em>Poh</em></h2>
-				<p class="bio">I make small, careful apps for Apple platforms, and write about markets, technology and world affairs.</p>
-				<dl class="facts">
-					<div><dt>based</dt><dd>Singapore</dd></div>
-					<div><dt>studying</dt><dd>Information Systems, SMU</dd></div>
-					<div><dt>alumnus</dt><dd>Apple Developer Academy</dd></div>
-				</dl>
-				<nav class="p-links">
-					<a class="p-cta" href="/about">About me <span aria-hidden="true">→</span></a>
-					<a href="mailto:aprecisapp@gmail.com">Email</a>
-					<a href="https://github.com/justinofpoh" target="_blank" rel="noreferrer">GitHub</a>
-					<a href="https://www.linkedin.com/in/justinofpoh/" target="_blank" rel="noreferrer">LinkedIn</a>
-					<a href="https://x.com/justinofpoh" target="_blank" rel="noreferrer">X</a>
-				</nav>
-			</div>
-		</article>
-
-		<!-- ───────────── Placeholders (writing) ───────────── -->
-		{
-			tail.map((p, i) => (
-				<a class="tile ph" href={p.href}>
-					<span class="ph-n">{pad(i + 2 + placeholders.length)}</span>
+					<span class="ph-n">{pad(i + 3)}</span>
 					<span class="ph-name">{p.name}</span>
 					<span class="ph-tag">placeholder</span>
 				</a>
 			))
 		}
 	</main>
+
+	<!-- The chibi from the favicon follows the pointer around. A small dot marks the exact point;
+	     the chibi chases it on a spring. Only on mouse/trackpad devices, see the script below. -->
+	<div class="chibi" aria-hidden="true">
+		<div class="chibi-body"><img src="/images/chibi-buddy.png" alt="" width="160" height="152" /></div>
+	</div>
+	<div class="pointer-dot" aria-hidden="true"></div>
 </Layout>
 
+<script>
+	const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const chibi = document.querySelector<HTMLElement>('.chibi');
+	const body = document.querySelector<HTMLElement>('.chibi-body');
+	const dot = document.querySelector<HTMLElement>('.pointer-dot');
+
+	if (fine && chibi && body && dot) {
+		document.documentElement.classList.add('chibi-on');
+
+		// The chibi rests a little below and to the right of the pointer, so it never covers what you click.
+		const OFFSET = { x: 26, y: 8 };
+		const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
+		const pos = { x: mouse.x, y: mouse.y };
+		let lastMove = performance.now();
+		let shown = false;
+
+		addEventListener('pointermove', (e) => {
+			mouse.x = e.clientX;
+			mouse.y = e.clientY;
+			lastMove = performance.now();
+			dot.style.transform = `translate(${mouse.x}px, ${mouse.y}px)`;
+			if (!shown) {
+				shown = true;
+				pos.x = mouse.x + OFFSET.x;
+				pos.y = mouse.y + OFFSET.y;
+				chibi.classList.add('show');
+				dot.classList.add('show');
+			}
+			const overLink = (e.target as Element | null)?.closest('a, button');
+			chibi.classList.toggle('excited', Boolean(overLink));
+			dot.classList.toggle('on-link', Boolean(overLink));
+		});
+		document.addEventListener('pointerleave', () => {
+			shown = false;
+			chibi.classList.remove('show');
+			dot.classList.remove('show');
+		});
+
+		// Click: a squish and a little burst of hearts.
+		addEventListener('pointerdown', (e) => {
+			body.classList.remove('boop');
+			void body.offsetWidth;
+			body.classList.add('boop');
+			if (still) return;
+			const glyphs = ['♥', '✦', '♥', '✧', '♥'];
+			for (let i = 0; i < 5; i++) {
+				const h = document.createElement('span');
+				h.className = 'heart';
+				h.textContent = glyphs[i];
+				const angle = -Math.PI / 2 + (i - 2) * 0.45;
+				h.style.left = `${e.clientX}px`;
+				h.style.top = `${e.clientY}px`;
+				h.style.setProperty('--dx', `${Math.cos(angle) * 46}px`);
+				h.style.setProperty('--dy', `${Math.sin(angle) * 46}px`);
+				h.style.setProperty('--c', i % 2 ? '#86cbb9' : '#f29bab');
+				document.body.appendChild(h);
+				h.addEventListener('animationend', () => h.remove());
+			}
+		});
+
+		// Physics, integrated per frame with a real time step:
+		//  · position: a damped spring pulls the chibi toward the pointer, so it lags, overshoots and settles;
+		//  · tilt: a pendulum hanging from its head, swung by the body's own acceleration;
+		//  · shape: squash and stretch along the direction of travel, scaled by speed.
+		const vel = { x: 0, y: 0 };
+		let theta = 0; // pendulum angle, radians
+		let omega = 0; // angular velocity
+		let prev = performance.now();
+		const K = 170; // spring stiffness
+		const C = 15; // spring damping (under-damped: a little bounce)
+		const G_OVER_L = 38; // gravity over pendulum length
+		const SWING = 0.0016; // how strongly acceleration swings the pendulum
+		const ANG_DAMP = 5.5;
+
+		const tick = (t: number) => {
+			const dt = Math.min(1 / 30, (t - prev) / 1000) || 1 / 60;
+			prev = t;
+			const idleFor = t - lastMove - 1400;
+			let tx = mouse.x + OFFSET.x;
+			let ty = mouse.y + OFFSET.y;
+			// Left alone, it wanders in a lazy figure-eight around the pointer.
+			if (idleFor > 0 && !still) {
+				const ramp = Math.min(1, idleFor / 1500);
+				tx += Math.sin(t / 900) * 34 * ramp;
+				ty += Math.sin(t / 450) * 14 * ramp;
+			}
+
+			if (still) {
+				pos.x = tx;
+				pos.y = ty;
+				chibi.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+				requestAnimationFrame(tick);
+				return;
+			}
+
+			const ax = K * (tx - pos.x) - C * vel.x;
+			const ay = K * (ty - pos.y) - C * vel.y;
+			vel.x += ax * dt;
+			vel.y += ay * dt;
+			pos.x += vel.x * dt;
+			pos.y += vel.y * dt;
+
+			// Pendulum hung from the head: gravity rights it; accelerating sideways leaves the body behind
+			// (positive CSS rotation is clockwise, which swings a hanging body to the left).
+			const alpha = -G_OVER_L * Math.sin(theta) + SWING * ax * Math.cos(theta) - ANG_DAMP * omega;
+			omega += alpha * dt;
+			theta = Math.max(-0.7, Math.min(0.7, theta + omega * dt));
+
+			const speed = Math.hypot(vel.x, vel.y);
+			const stretch = Math.min(0.24, speed / 5000);
+			const dir = (Math.atan2(vel.y, vel.x) * 180) / Math.PI;
+			body.style.transform = `rotate(${dir}deg) scale(${1 + stretch}, ${1 - stretch * 0.7}) rotate(${-dir}deg)`;
+			chibi.style.transform = `translate(${pos.x}px, ${pos.y}px) rotate(${(theta * 180) / Math.PI}deg)`;
+			requestAnimationFrame(tick);
+		};
+		requestAnimationFrame(tick);
+	}
+</script>
+
 <style>
-	/* ── Wall ─────────────────────────────────────────────────────────────── */
+	/* ── Wall: equal squares, 1 → 2 → 3 → 4 across ────────────────────────── */
 	.wall {
 		--ink: #0a1513;
 		--teal-900: #071a18;
@@ -185,218 +299,77 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		--brass: #c6a15b;
 		--brass-ink: #8b6c34;
 		--navy: #141b2d;
-		--serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-		--sans: 'Familjen Grotesk', 'Helvetica Neue', Helvetica, sans-serif;
+		--serif: 'Cormorant Garamond', Georgia, serif;
+		--sans: 'Jost', 'Helvetica Neue', sans-serif;
+		--dw: 600;
+		--ds: -0.02em;
 		--mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 		--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
+		--cols: 1;
+		/* A tile's own padding can't use cqi (that measures the parent), so it is sized from the column width. */
+		--pad: calc(100vw / var(--cols) * 0.07);
 		display: grid;
 		grid-template-columns: 1fr;
-		grid-auto-flow: dense;
 		background: var(--ink);
 		min-height: 100vh;
 	}
-	@media (min-width: 680px) {
-		.wall { grid-template-columns: repeat(2, 1fr); }
-		.hero { grid-column: span 2; grid-row: span 2; }
-		.profile { grid-column: span 2; }
-	}
-	@media (min-width: 960px) { .wall { grid-template-columns: repeat(3, 1fr); } }
-	@media (min-width: 1280px) { .wall { grid-template-columns: repeat(4, 1fr); } }
+	@media (min-width: 560px) { .wall { grid-template-columns: repeat(2, 1fr); --cols: 2; } }
+	@media (min-width: 900px) { .wall { grid-template-columns: repeat(3, 1fr); --cols: 3; } }
+	@media (min-width: 1200px) { .wall { grid-template-columns: repeat(4, 1fr); --cols: 4; } }
 
 	.tile { position: relative; aspect-ratio: 1; overflow: hidden; container-type: inline-size; }
+
+	/* ── The chibi that follows the pointer ───────────────────────────────── */
+	:global(html.chibi-on), :global(html.chibi-on *) { cursor: none !important; }
+	.chibi, .pointer-dot { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; opacity: 0; transition: opacity 250ms ease; }
+	.chibi.show, .pointer-dot.show { opacity: 1; }
+	.chibi { width: 0; height: 0; will-change: transform; }
+	.chibi-body {
+		position: absolute;
+		width: 54px;
+		left: -27px;
+		top: -6px; /* the pivot sits at the top of its head */
+		transform-origin: 50% 50%;
+		transition: scale 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+		filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+	}
+	.chibi-body img { display: block; width: 100%; height: auto; }
+	.chibi.excited .chibi-body { scale: 1.28; animation: wiggle 420ms ease-in-out infinite; }
+	@keyframes wiggle { 0%, 100% { rotate: -7deg; } 50% { rotate: 7deg; } }
+	.chibi-body:global(.boop) { animation: boop 380ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+	@keyframes boop { 0% { scale: 1; } 30% { scale: 1.25 0.78; } 60% { scale: 0.9 1.18; } 100% { scale: 1; } }
+
+	.pointer-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #f1ebdd; mix-blend-mode: difference; transition: opacity 250ms ease, scale 200ms ease; }
+	.pointer-dot.on-link { scale: 1.8; }
+
+	:global(.heart) {
+		position: fixed;
+		z-index: 1001;
+		pointer-events: none;
+		font-size: 15px;
+		color: var(--c);
+		translate: -50% -50%;
+		animation: pop 700ms cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+		text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+	}
+	@keyframes -global-pop {
+		0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+		70% { opacity: 1; }
+		100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; }
+	}
 	a:focus-visible { outline: 2px solid var(--jade); outline-offset: -4px; }
 
-	/* ── Aprecis hero ─────────────────────────────────────────────────────── */
-	.hero {
-		display: flex;
-		flex-direction: column;
-		padding: clamp(20px, 5cqi, 48px);
-		box-sizing: border-box;
-		color: var(--ivory);
-		font-family: var(--sans);
-		background: radial-gradient(120% 90% at 72% 42%, var(--teal-700) 0%, var(--teal-800) 45%, var(--teal-900) 100%);
-		isolation: isolate;
-	}
-	@media (max-width: 679px) { .hero { aspect-ratio: auto; min-height: 125vw; } }
-
-	.hero-bg, .hero-bg > * { position: absolute; inset: 0; pointer-events: none; }
-	.hero-bg { z-index: -1; overflow: hidden; }
-	/* Fine ruled paper, fading out toward the edges. */
-	.ruling {
-		background:
-			repeating-linear-gradient(0deg, rgba(241, 235, 221, 0.045) 0 1px, transparent 1px 28px),
-			repeating-linear-gradient(90deg, rgba(241, 235, 221, 0.03) 0 1px, transparent 1px 28px);
-		mask-image: radial-gradient(70% 70% at 70% 45%, #000 0%, transparent 85%);
-		-webkit-mask-image: radial-gradient(70% 70% at 70% 45%, #000 0%, transparent 85%);
-	}
-	/* The icon's own italic "a", huge and cropped, pressed into the page like a watermark. */
-	.watermark {
-		inset: auto -8cqi -34cqi auto !important;
+	/* Display type: one family, weight and tracking per font pairing. */
+	.profile h1, .hero h2, .figure strong, .ph-name, .tagline {
 		font-family: var(--serif);
-		font-style: italic;
-		font-size: 110cqi;
-		line-height: 1;
-		color: transparent;
-		-webkit-text-stroke: 1px rgba(134, 203, 185, 0.16);
-		user-select: none;
+		font-weight: var(--dw);
 	}
-	.aurora {
-		background:
-			radial-gradient(40% 35% at 66% 50%, rgba(134, 203, 185, 0.3), transparent 70%),
-			radial-gradient(30% 30% at 12% 96%, rgba(198, 161, 91, 0.16), transparent 70%);
-		filter: blur(10px);
-	}
-	.hero-bg::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background-image: var(--grain);
-		opacity: 0.09;
-		mix-blend-mode: overlay;
-	}
-
-	.hero-head { position: relative; z-index: 3; max-width: 72%; }
-	.kicker {
-		margin: 0 0 1.4cqi;
-		font-family: var(--mono);
-		font-size: clamp(10px, 1.35cqi, 12px);
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--jade-dim);
-	}
-	.kicker span { color: var(--brass); margin-right: 0.6em; }
-	.hero h1 {
-		margin: 0;
-		font-family: var(--serif);
-		font-weight: 400;
-		font-size: clamp(56px, 13cqi, 150px);
-		line-height: 0.88;
-		letter-spacing: -0.025em;
-	}
-	.hero h1 a { color: var(--ivory); text-decoration: none; }
-	.tagline {
-		margin: 1.6cqi 0 0;
-		font-family: var(--serif);
-		font-size: clamp(20px, 3.4cqi, 38px);
-		line-height: 1.1;
-		color: rgba(241, 235, 221, 0.78);
-	}
-	.tagline em { color: var(--jade); }
-
-	/* The stage: a fan of papers with the app icon resting on top. */
-	.stage { position: relative; flex: 1; min-height: 170px; }
-	.stage > * { position: absolute; left: 64%; top: 48%; }
-	.sheet {
-		width: 28cqi;
-		aspect-ratio: 0.77;
-		box-sizing: border-box;
-		padding: 2.4cqi 2.2cqi;
-		display: flex;
-		flex-direction: column;
-		gap: 0.85cqi;
-		background: linear-gradient(160deg, #f6f1e6 0%, #e7dfcc 100%);
-		border-radius: 3px;
-		box-shadow:
-			0 1px 0 rgba(255, 255, 255, 0.6) inset,
-			0 30px 60px -20px rgba(0, 0, 0, 0.65),
-			0 8px 18px -8px rgba(0, 0, 0, 0.4);
-		animation: drift 9s ease-in-out infinite;
-		transform: translate(var(--x), var(--y)) rotate(var(--r));
-	}
-	.s1 { --r: -11deg; --x: -112%; --y: -46%; animation-delay: -2s; }
-	.s2 { --r: 3deg; --x: -50%; --y: -64%; animation-delay: -5s; }
-	.s3 { --r: 13deg; --x: 12%; --y: -42%; animation-delay: -7s; }
-	@keyframes drift {
-		0%, 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
-		50% { transform: translate(var(--x), calc(var(--y) - 3%)) rotate(calc(var(--r) + 1.2deg)); }
-	}
-	.sheet-id { font-family: var(--mono); font-size: 1.05cqi; letter-spacing: 0.04em; color: #8a7f66; white-space: nowrap; overflow: hidden; }
-	.bar { display: block; height: 0.55cqi; border-radius: 1px; background: rgba(20, 27, 45, 0.18); }
-	.bar.t { height: 1.15cqi; background: rgba(20, 27, 45, 0.78); }
-	.bar.a { height: 0.6cqi; margin: 0.4cqi 0 0.8cqi; background: rgba(18, 58, 54, 0.5); }
-	.abs { display: grid; gap: 0.65cqi; padding: 1cqi 1.2cqi; background: rgba(18, 58, 54, 0.06); border-left: 2px solid rgba(18, 58, 54, 0.35); }
-	.cols {
-		flex: 1;
-		margin-top: 0.6cqi;
-		background:
-			repeating-linear-gradient(180deg, rgba(20, 27, 45, 0.16) 0 0.5cqi, transparent 0.5cqi 1.35cqi) left / 47% 100% no-repeat,
-			repeating-linear-gradient(180deg, rgba(20, 27, 45, 0.16) 0 0.5cqi, transparent 0.5cqi 1.35cqi) right / 47% 100% no-repeat;
-	}
-	.cols.short { flex: 0 0 22%; }
-	.fig { width: 100%; height: 26%; margin: 0.6cqi 0; border-bottom: 1px solid rgba(20, 27, 45, 0.3); border-left: 1px solid rgba(20, 27, 45, 0.3); }
-	.fig path { fill: none; stroke: #123a36; stroke-width: 2.2; vector-effect: non-scaling-stroke; }
-	.fig path.b { stroke: var(--brass); stroke-dasharray: 4 3; }
-	.w100 { width: 100%; } .w95 { width: 95%; } .w90 { width: 90%; } .w85 { width: 85%; } .w80 { width: 80%; }
-	.w60 { width: 60%; } .w55 { width: 55%; } .w50 { width: 50%; } .w45 { width: 45%; } .w40 { width: 40%; }
-
-	/* The icon PNG carries its own rounded shape and transparent edges, so it is never clipped or
-	   ringed here: drop-shadow follows the real outline instead of an assumed square. */
-	.icon { transform: translate(-50%, -34%); z-index: 2; line-height: 0; }
-	.icon img {
-		display: block;
-		width: clamp(96px, 23cqi, 230px);
-		height: auto;
-		filter:
-			drop-shadow(0 28px 34px rgba(0, 0, 0, 0.55))
-			drop-shadow(0 0 36px rgba(134, 203, 185, 0.28));
-		transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
-	}
-	.hero:hover .icon img { transform: translateY(-6px) scale(1.03); }
-
-	.hero-foot { position: relative; z-index: 3; display: grid; gap: clamp(12px, 2.2cqi, 22px); justify-items: start; }
-
-	.figure { display: flex; align-items: flex-end; gap: clamp(10px, 1.8cqi, 18px); }
-	.figure strong {
-		font-family: var(--serif);
-		font-weight: 400;
-		font-size: clamp(48px, 9cqi, 104px);
-		line-height: 0.8;
-		letter-spacing: -0.03em;
-		color: var(--ivory);
-		font-variant-numeric: lining-nums;
-	}
-	.figure-cap { display: grid; gap: 6px; padding-bottom: 2px; font-family: var(--mono); font-size: clamp(10px, 1.3cqi, 12px); letter-spacing: 0.1em; text-transform: uppercase; color: var(--jade-dim); }
-	.seal { display: inline-flex; align-items: center; gap: 7px; color: var(--brass); }
-	.seal svg { width: 15px; height: 15px; }
-	.seal path { fill: var(--brass); }
-	.seal path.tick { fill: none; stroke: var(--teal-900); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-	.badges { display: flex; flex-wrap: wrap; gap: 10px; }
-	.badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		padding: 9px 18px 9px 14px;
-		border-radius: 12px;
-		color: var(--ivory);
-		text-decoration: none;
-		background: rgba(5, 14, 13, 0.72);
-		border: 1px solid rgba(241, 235, 221, 0.22);
-		box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 24px -12px rgba(0, 0, 0, 0.7);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
-		font-family: var(--sans);
-		font-weight: 600;
-		font-size: clamp(17px, 2.1cqi, 21px);
-		line-height: 1.05;
-		letter-spacing: -0.01em;
-		transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
-	}
-	.badge svg { width: 1.3em; height: 1.3em; flex: none; }
-	.badge span { display: grid; white-space: nowrap; }
-	.badge small { font-size: 0.55em; font-weight: 500; letter-spacing: 0.02em; opacity: 0.75; }
-	.badge:hover, .badge:focus-visible { border-color: var(--jade); background: rgba(5, 14, 13, 0.9); transform: translateY(-1px); }
-
-	.socials { display: flex; gap: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-	.socials a { color: rgba(241, 235, 221, 0.6); text-decoration: none; border-bottom: 1px solid transparent; transition: color 200ms, border-color 200ms; }
-	.socials a:hover { color: var(--jade); border-color: var(--jade); }
 
 	/* ── Profile ──────────────────────────────────────────────────────────── */
 	.profile {
-		aspect-ratio: 2 / 1;
 		display: grid;
-		grid-template-columns: 44% 1fr;
+		grid-template-columns: 1fr 47%;
 		background: var(--ivory);
 		color: var(--navy);
 		font-family: var(--sans);
@@ -412,101 +385,177 @@ const pad = (n: number) => String(n).padStart(2, '0');
 		filter: invert(1);
 		pointer-events: none;
 	}
+	.profile-body { display: flex; flex-direction: column; padding: 7cqi 4cqi 7cqi 7cqi; min-width: 0; position: relative; z-index: 1; }
+	.p-kicker { margin: 0; font-family: var(--mono); font-size: clamp(9px, 2.6cqi, 11px); letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass-ink); }
+	.profile h1 {
+		margin: 4cqi 0 0;
+		font-size: clamp(36px, 13.5cqi, 64px);
+		line-height: 0.86;
+		letter-spacing: var(--ds);
+	}
+	.profile h1 em { color: var(--brass-ink); }
+	.bio { margin: 4.5cqi 0 0; font-size: clamp(12.5px, 3.7cqi, 16px); line-height: 1.4; color: rgba(20, 27, 45, 0.8); }
+	.p-meta { margin: auto 0 0; font-family: var(--mono); font-size: clamp(8.5px, 2.4cqi, 10.5px); line-height: 1.6; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(20, 27, 45, 0.6); }
+	.p-links { display: grid; gap: 2.6cqi; margin-top: 4cqi; justify-items: start; }
+	.p-small { display: flex; flex-wrap: wrap; gap: 0.6em 1em; font-size: clamp(11px, 3cqi, 13px); }
+	.p-small a { color: var(--navy); text-decoration: none; font-weight: 500; }
+	.p-small a:hover { color: var(--brass-ink); }
+
 	.portrait { position: relative; margin: 0; overflow: hidden; background: #e4dccb; }
 	.portrait img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		object-position: 50% 14%;
-		filter: grayscale(1) contrast(1.08) brightness(1.02);
-		mix-blend-mode: multiply;
+		object-position: 50% 10%;
 		transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 600ms ease;
 	}
-	.profile:hover .portrait img { transform: scale(1.03); filter: grayscale(0.35) contrast(1.05); }
-	.portrait::before {
-		content: '';
-		position: absolute;
-		inset: 3cqi;
-		border: 1px solid rgba(198, 161, 91, 0.75);
-		z-index: 1;
-		pointer-events: none;
-	}
-	.portrait figcaption {
-		position: absolute;
-		left: 3cqi;
-		bottom: 3cqi;
-		z-index: 2;
-		padding: 5px 9px;
-		background: var(--ivory);
-		font-family: var(--mono);
-		font-size: 10px;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
+	.profile:hover .portrait img { transform: scale(1.04); }
 
-	.profile-body { display: flex; flex-direction: column; padding: clamp(18px, 3.6cqi, 44px); min-width: 0; }
-	.p-kicker { margin: 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--brass-ink); }
-	.profile h2 {
-		margin: 0.35em 0 0;
+	/* ── Aprecis ──────────────────────────────────────────────────────────── */
+	.hero {
+		display: flex;
+		flex-direction: column;
+		padding: var(--pad);
+		box-sizing: border-box;
+		color: var(--ivory);
+		font-family: var(--sans);
+		background: radial-gradient(120% 90% at 72% 46%, var(--teal-700) 0%, var(--teal-800) 45%, var(--teal-900) 100%);
+		isolation: isolate;
+	}
+	.hero-bg, .hero-bg > * { position: absolute; inset: 0; pointer-events: none; }
+	.hero-bg { z-index: -1; overflow: hidden; }
+	.watermark {
+		inset: auto -10cqi -40cqi auto !important;
 		font-family: var(--serif);
-		font-weight: 400;
-		font-size: clamp(44px, 7.4cqi, 92px);
-		line-height: 0.9;
-		letter-spacing: -0.02em;
+		font-style: italic;
+		font-size: 120cqi;
+		line-height: 1;
+		color: rgba(134, 203, 185, 0.06);
+		user-select: none;
 	}
-	.profile h2 em { color: var(--brass-ink); }
-	.bio { margin: 1.6cqi 0 0; max-width: 36ch; font-size: clamp(14px, 1.7cqi, 18px); line-height: 1.45; color: rgba(20, 27, 45, 0.78); }
-	.facts { margin: auto 0 0; padding-top: 2cqi; border-top: 1px solid rgba(20, 27, 45, 0.18); }
-	.facts div { display: grid; grid-template-columns: 9ch 1fr; padding: 7px 0; border-bottom: 1px solid rgba(20, 27, 45, 0.1); }
-	.facts dt { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(20, 27, 45, 0.5); align-self: center; }
-	.facts dd { margin: 0; font-size: clamp(13px, 1.5cqi, 16px); font-weight: 500; }
-	.p-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 2.2cqi; font-size: 14px; }
-	.p-links a { color: var(--navy); text-decoration: none; border-bottom: 1px solid rgba(20, 27, 45, 0.25); transition: border-color 200ms, color 200ms, background 200ms; }
-	.p-links a:hover { color: var(--brass-ink); border-color: var(--brass-ink); }
-	.p-links .p-cta { border: 0; padding: 8px 14px; border-radius: 999px; background: var(--navy); color: var(--ivory); font-weight: 600; }
-	.p-links .p-cta:hover { background: var(--brass-ink); color: var(--ivory); }
-	.p-cta span { display: inline-block; transition: transform 200ms; }
-	.p-cta:hover span { transform: translateX(3px); }
+	.aurora {
+		background:
+			radial-gradient(40% 32% at 66% 52%, rgba(134, 203, 185, 0.3), transparent 70%),
+			radial-gradient(30% 30% at 10% 98%, rgba(198, 161, 91, 0.16), transparent 70%);
+		filter: blur(8px);
+	}
+	.hero-bg::after { content: ''; position: absolute; inset: 0; background-image: var(--grain); opacity: 0.09; mix-blend-mode: overlay; }
 
-	@media (max-width: 679px) {
-		.profile { aspect-ratio: auto; grid-template-columns: 1fr; }
-		.portrait { aspect-ratio: 4 / 3.6; }
-		.portrait::before { inset: 14px; }
-		.portrait figcaption { left: 14px; bottom: 14px; }
-		.profile-body { padding: 24px 22px 28px; }
-		.profile h2 { font-size: 56px; }
-		.facts { margin-top: 22px; }
-		.p-links { margin-top: 20px; }
+	.hero-head { position: relative; z-index: 3; }
+	.kicker { margin: 0 0 2cqi; font-family: var(--mono); font-size: clamp(9px, 2.6cqi, 11px); letter-spacing: 0.14em; text-transform: uppercase; color: var(--jade-dim); }
+	.kicker span { color: var(--brass); margin-right: 0.6em; }
+	.hero h2 { margin: 0; font-size: clamp(36px, 13.5cqi, 64px); line-height: 0.88; letter-spacing: var(--ds); }
+	.hero h2 a { color: var(--ivory); text-decoration: none; }
+	.tagline { margin: 1.5cqi 0 0; font-size: clamp(15px, 4.6cqi, 21px); line-height: 1.1; color: rgba(241, 235, 221, 0.78); }
+	.tagline em { color: var(--jade); }
+
+	/* Papers fanned behind the icon. */
+	.stage { position: relative; flex: 1; min-height: 0; }
+	.stage > * { position: absolute; left: 60%; top: 52%; }
+	.sheet {
+		width: 22cqi;
+		aspect-ratio: 0.77;
+		box-sizing: border-box;
+		padding: 2.2cqi 2cqi;
+		display: flex;
+		flex-direction: column;
+		gap: 0.8cqi;
+		background: linear-gradient(160deg, #f6f1e6 0%, #e7dfcc 100%);
+		border-radius: 2px;
+		box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 22px 40px -16px rgba(0, 0, 0, 0.65), 0 6px 14px -6px rgba(0, 0, 0, 0.4);
+		animation: drift 9s ease-in-out infinite;
+		transform: translate(var(--x), var(--y)) rotate(var(--r));
 	}
+	.s1 { --r: -11deg; --x: -112%; --y: -50%; animation-delay: -2s; }
+	.s2 { --r: 3deg; --x: -50%; --y: -66%; animation-delay: -5s; }
+	.s3 { --r: 13deg; --x: 12%; --y: -46%; animation-delay: -7s; }
+	@keyframes drift {
+		0%, 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+		50% { transform: translate(var(--x), calc(var(--y) - 3%)) rotate(calc(var(--r) + 1.2deg)); }
+	}
+	.sheet-id { font-family: var(--mono); font-size: 1.3cqi; color: #8a7f66; white-space: nowrap; overflow: hidden; }
+	.bar { display: block; height: 0.6cqi; border-radius: 1px; background: rgba(20, 27, 45, 0.18); }
+	.bar.t { height: 1.2cqi; background: rgba(20, 27, 45, 0.78); }
+	.bar.a { height: 0.7cqi; margin: 0.3cqi 0 0.6cqi; background: rgba(18, 58, 54, 0.5); }
+	.abs { display: grid; gap: 0.6cqi; padding: 0.9cqi 1cqi; background: rgba(18, 58, 54, 0.06); border-left: 2px solid rgba(18, 58, 54, 0.35); }
+	.cols {
+		flex: 1;
+		margin-top: 0.5cqi;
+		background:
+			repeating-linear-gradient(180deg, rgba(20, 27, 45, 0.16) 0 0.55cqi, transparent 0.55cqi 1.4cqi) left / 47% 100% no-repeat,
+			repeating-linear-gradient(180deg, rgba(20, 27, 45, 0.16) 0 0.55cqi, transparent 0.55cqi 1.4cqi) right / 47% 100% no-repeat;
+	}
+	.cols.short { flex: 0 0 22%; }
+	.fig { width: 100%; height: 26%; margin: 0.5cqi 0; }
+	.fig path { fill: none; stroke: #123a36; stroke-width: 2; vector-effect: non-scaling-stroke; }
+	.fig path.b { stroke: var(--brass); stroke-dasharray: 4 3; }
+	.w100 { width: 100%; } .w95 { width: 95%; } .w90 { width: 90%; } .w85 { width: 85%; } .w80 { width: 80%; }
+	.w60 { width: 60%; } .w55 { width: 55%; } .w50 { width: 50%; } .w45 { width: 45%; } .w40 { width: 40%; }
+
+	/* The icon PNG carries its own rounded shape, so it is never clipped; drop-shadow follows it. */
+	.icon { transform: translate(-50%, -40%); z-index: 2; line-height: 0; }
+	.icon img {
+		display: block;
+		width: 20cqi;
+		height: auto;
+		filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgba(134, 203, 185, 0.28));
+		transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+	.hero:hover .icon img { transform: translateY(-4px) scale(1.04); }
+
+	.hero-foot { position: relative; z-index: 3; display: grid; gap: 3cqi; justify-items: start; }
+	.figure { display: flex; align-items: flex-end; gap: 3cqi; }
+	.figure strong { font-size: clamp(30px, 11cqi, 52px); line-height: 0.8; letter-spacing: -0.03em; color: var(--ivory); }
+	.figure-cap { display: grid; gap: 4px; font-family: var(--mono); font-size: clamp(8.5px, 2.3cqi, 10px); letter-spacing: 0.08em; text-transform: uppercase; color: var(--jade-dim); }
+	.seal { display: inline-flex; align-items: center; gap: 6px; color: var(--brass); }
+	.seal svg { width: 13px; height: 13px; }
+	.seal path { fill: var(--brass); }
+	.seal path.tick { fill: none; stroke: var(--teal-900); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+	.badges { display: flex; gap: 2cqi; }
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 1.8cqi;
+		padding: 1.6cqi 3cqi 1.6cqi 2.4cqi;
+		border-radius: 2.6cqi;
+		color: var(--ivory);
+		text-decoration: none;
+		background: rgba(5, 14, 13, 0.72);
+		box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.7);
+		font-family: var(--sans);
+		font-weight: 600;
+		font-size: clamp(12px, 3.6cqi, 16px);
+		line-height: 1.05;
+		letter-spacing: -0.01em;
+		transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
+	}
+	.badge svg { width: 1.25em; height: 1.25em; flex: none; }
+	.badge span { display: grid; white-space: nowrap; }
+	.badge small { font-size: 0.55em; font-weight: 500; opacity: 0.75; }
+	.badge:hover, .badge:focus-visible { background: rgba(5, 14, 13, 0.95); transform: translateY(-1px); }
+
+	.socials { display: flex; gap: 4cqi; font-family: var(--mono); font-size: clamp(9px, 2.5cqi, 11px); letter-spacing: 0.12em; text-transform: uppercase; }
+	.socials a { color: rgba(241, 235, 221, 0.6); text-decoration: none; transition: color 200ms; }
+	.socials a:hover { color: var(--jade); }
 
 	/* ── Placeholders ─────────────────────────────────────────────────────── */
 	.ph {
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		padding: clamp(16px, 7cqi, 28px);
+		padding: var(--pad);
 		box-sizing: border-box;
 		text-decoration: none;
 		color: rgba(241, 235, 221, 0.4);
-		background:
-			repeating-linear-gradient(135deg, rgba(241, 235, 221, 0.025) 0 1px, transparent 1px 12px),
-			#0e1413;
-		box-shadow: inset -1px -1px 0 rgba(241, 235, 221, 0.06);
+		background: #0e1413;
 		transition: color 200ms, background-color 200ms;
 	}
 	.ph:hover { color: rgba(241, 235, 221, 0.75); background-color: #121a19; }
 	.ph-n { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; }
-	.ph-name { font-family: var(--serif); font-size: clamp(30px, 13cqi, 52px); line-height: 1; color: rgba(241, 235, 221, 0.55); }
+	.ph-name { font-size: clamp(28px, 12cqi, 52px); line-height: 1; letter-spacing: var(--ds); color: rgba(241, 235, 221, 0.55); }
 	.ph:hover .ph-name { color: var(--ivory); }
-	.ph-tag {
-		align-self: flex-start;
-		font-family: var(--mono);
-		font-size: 10px;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-		padding: 4px 8px;
-		border: 1px dashed rgba(241, 235, 221, 0.22);
-	}
+	.ph-tag { align-self: flex-start; font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; padding: 4px 8px; background: rgba(241, 235, 221, 0.06); border-radius: 3px; }
 
 	@media (prefers-reduced-motion: reduce) {
 		.sheet { animation: none; }
