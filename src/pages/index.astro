@@ -74,20 +74,9 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 				<div class="bubble" aria-hidden="true"><p class="beat"></p><span class="next">›</span></div>
 				<div class="story-all">
 					<p data-beat>I’m a sophomore student at Singapore Management University studying Information Systems.</p>
-					<p data-beat>
-						Currently, I am away from school to pursue development in Apple platforms at the
-						<a href="https://developer.apple.com/academies/" target="_blank" rel="noreferrer">Apple Developer Academy</a>.
-					</p>
-					<p data-beat>
-						In school, I led the
-						<a href="https://www.linkedin.com/posts/sgsmuscis_computingatsmu-sgsmuscis-beyondtech-activity-7449260762180677632-UXg0/" target="_blank" rel="noreferrer">product space</a>
-						and gained experience <a href="/protege-team.html#justin-poh">analyzing live startup deals</a>.
-					</p>
-					<p data-beat>
-						It pushed me towards building with greater ownership, leading to launching my
-						<a href="https://apps.apple.com/us/app/aprecis-read-ai-papers/id6766909567" target="_blank" rel="noreferrer">first iOS app</a>
-						in April 2026.
-					</p>
+					<p data-beat>Currently, I am away from school to pursue development in Apple platforms at the <a href="https://developer.apple.com/academies/" target="_blank" rel="noreferrer">Apple Developer Academy</a>.</p>
+					<p data-beat>In school, I led the <a href="https://www.linkedin.com/posts/sgsmuscis_computingatsmu-sgsmuscis-beyondtech-activity-7449260762180677632-UXg0/" target="_blank" rel="noreferrer">product space</a> and gained experience <a href="/protege-team.html#justin-poh">analyzing live startup deals</a>.</p>
+					<p data-beat>It pushed me towards building with greater ownership, leading to launching my <a href="https://apps.apple.com/us/app/aprecis-read-ai-papers/id6766909567" target="_blank" rel="noreferrer">first iOS app</a> in April 2026.</p>
 					<p data-beat>I aspire to be a product builder, growing a profitable suite of apps I’d happily use myself.</p>
 					<p data-beat>I love learning new AI tools, and finding smarter ways to work with them every day.</p>
 				</div>
@@ -461,6 +450,13 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 					node.parentNode?.replaceChild(frag, node);
 				} else if (node.nodeType === Node.ELEMENT_NODE) {
 					wordify(node, counter);
+					// Outbound links carry their arrow on the last word, so it never wraps onto a line alone.
+					const el = node as HTMLElement;
+					if (el.matches('a[target="_blank"]')) {
+						const words = el.querySelectorAll('.w');
+						words[words.length - 1]?.classList.add('tail');
+						el.classList.add('tailed');
+					}
 				}
 			}
 		};
@@ -778,17 +774,16 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	}
 	.beat a:hover, .story-all a:hover { background: linear-gradient(var(--denim-mist), var(--denim-mist)); }
 
-	/* Each word pops in: up, un-blurred, with a springy overshoot. */
+	/* Each word pops in: up and springy. No blur filter: mobile Safari can leave words stuck blurred. */
 	.beat :global(.w) {
 		display: inline-block;
 		opacity: 0;
 		translate: 0 0.55em;
 		scale: 0.5;
-		filter: blur(5px);
 		animation: wordIn 560ms cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
 		animation-delay: calc(var(--i) * 42ms);
 	}
-	@keyframes wordIn { to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); } }
+	@keyframes wordIn { to { opacity: 1; translate: 0 0; scale: 1; } }
 	.bubble.pop { animation: bubblePop 520ms cubic-bezier(0.3, 1.6, 0.5, 1); }
 	@keyframes bubblePop { 0% { scale: 0.82 0.7; } 45% { scale: 1.05 1.06; } 70% { scale: 0.98 0.97; } 100% { scale: 1; } }
 	.bubble.out { animation: bubbleOut 220ms ease-in forwards; }
@@ -1011,7 +1006,8 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 
 	/* ── Outbound links: a tiny raised arrow, faded until hovered ─────────── */
 	/* App names (the Aprecis title, the app tiles) go without: the arrow is for links in text. */
-	a[target='_blank']:not(.badge):not(.ph):not(.app-name):not(.soc)::after {
+	a[target='_blank']:not(.badge):not(.ph):not(.app-name):not(.soc):not(.tailed)::after,
+	.beat :global(.w.tail)::after {
 		content: '↗';
 		display: inline-block;
 		margin-left: 0.12em;
@@ -1022,10 +1018,8 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 		opacity: 0.5;
 		transition: opacity 200ms ease, translate 300ms cubic-bezier(0.3, 1.6, 0.5, 1);
 	}
-	a[target='_blank']:not(.badge):not(.ph):not(.app-name):not(.soc):hover::after { opacity: 0.95; translate: 0.08em -0.1em; }
-	/* In the bubble, the arrow waits for its link's words to arrive. */
-	.beat a[target='_blank']::after { animation: arrowIn 400ms ease 380ms both; }
-	@keyframes arrowIn { from { opacity: 0; } to { opacity: 0.5; } }
+	a[target='_blank']:not(.badge):not(.ph):not(.app-name):not(.soc):not(.tailed):hover::after,
+	.beat a:hover :global(.w.tail)::after { opacity: 0.95; translate: 0.08em -0.1em; }
 
 	/* ── Placeholders ─────────────────────────────────────────────────────── */
 	.ph {
@@ -1044,7 +1038,7 @@ const fontCss = 'family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&fam
 	.ph:hover .ph-name { color: var(--ivory); }
 
 	@media (prefers-reduced-motion: reduce) {
-		.sheet, .spark, .next, .beat a::after, .rc-live i { animation: none; }
+		.sheet, .spark, .next, .rc-live i { animation: none; }
 		.profile.js .p-face, .profile.js .p-hi, .profile.js h1 .ch, .profile.js .bubble, .profile.js .contact { animation: none; }
 		.icon img, .p-face, .addr, .addr::after, .badge { transition: none; }
 	}
